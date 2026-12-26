@@ -406,3 +406,44 @@ def test_register_and_password_login():
             assert me_res.json()["phone"] == "krish_19"
     finally:
         app.dependency_overrides.clear()
+
+
+def test_delete_owned_fir():
+    fir = _make_sample_fir()
+    complaint = Complaint(
+        id=fir.complaint_id,
+        whatsapp_number="+919876543210",
+        message_sid="API-TEST",
+        message_type=MessageType.TEXT,
+        status=ComplaintStatus.DRAFT_READY,
+    )
+    mock_result = MagicMock()
+    mock_result.first.return_value = (fir, complaint)
+
+    mock_db = AsyncMock()
+    mock_db.execute = AsyncMock(return_value=mock_result)
+    mock_db.delete = AsyncMock()
+    mock_db.flush = AsyncMock()
+
+    async def override_get_db():
+        yield mock_db
+
+    owner_token = create_access_token("+919876543210")
+    other_token = create_access_token("+919999999999")
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        with TestClient(app) as client:
+            forbidden = client.delete(
+                f"/api/v1/fir/{fir.id}",
+                headers={"Authorization": f"Bearer {other_token}"},
+            )
+            assert forbidden.status_code == 403
+
+            ok = client.delete(
+                f"/api/v1/fir/{fir.id}",
+                headers={"Authorization": f"Bearer {owner_token}"},
+            )
+            assert ok.status_code == 200
+            assert ok.json()["status"] == "deleted"
+    finally:
+        app.dependency_overrides.clear()

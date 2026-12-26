@@ -1158,6 +1158,21 @@
       }
     });
 
+    async function removeFir(firId) {
+      if (!confirm("Remove this FIR draft permanently?")) return;
+      const res = await fetch(`/api/v1/fir/${firId}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+      });
+      if (res.status === 401) { logout(); return; }
+      if (!res.ok) {
+        alert("Could not remove this case.");
+        return;
+      }
+      if (currentFirId === firId) currentFirId = null;
+      await loadFirs();
+    }
+
     async function loadFirs() {
       const container = document.getElementById("firs-list");
       container.innerHTML = `<p class="text-xs text-slate-400">Loading cases...</p>`;
@@ -1181,9 +1196,14 @@
             </div>
             <div class="flex justify-between items-center pt-3 border-t border-violet-500/20">
               <span class="text-[11px] font-mono text-slate-400">${f.id.slice(0, 8)}...</span>
-              <button onclick="downloadPdf('${f.id}')" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold cursor-pointer">
-                ⬇ Download PDF
-              </button>
+              <div class="flex items-center gap-2">
+                <button onclick="downloadPdf('${f.id}')" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold cursor-pointer">
+                  ⬇ Download PDF
+                </button>
+                <button onclick="removeFir('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/30 border border-red-400/30 text-red-200 text-xs font-semibold cursor-pointer">
+                  🗑 Remove
+                </button>
+              </div>
             </div>
           </div>
         `).join("");

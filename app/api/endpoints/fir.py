@@ -202,6 +202,22 @@ async def confirm_fir(
     return {"fir_id": str(fir.id), "status": "submitted"}
 
 
+@router.delete(
+    "/fir/{fir_id}",
+    summary="Delete an owned FIR draft",
+)
+async def delete_fir(
+    fir_id: uuid.UUID,
+    current_user: str = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    fir, complaint = await _get_owned_fir(fir_id, current_user, db)
+    await db.delete(fir)
+    await db.delete(complaint)
+    await db.flush()
+    return {"status": "deleted", "fir_id": str(fir_id)}
+
+
 @router.get(
     "/fir/{fir_id}/legal-sections",
     summary="Get suggested IPC/BNS sections for a FIR",
