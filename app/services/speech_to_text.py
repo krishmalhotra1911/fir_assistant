@@ -5,7 +5,7 @@ Converts WhatsApp voice notes to text using OpenAI Whisper.
 Handles download → transcription → language detection.
 """
 
-import io
+import asyncio
 import tempfile
 from pathlib import Path
 
@@ -19,6 +19,7 @@ logger = get_logger(__name__)
 settings = get_settings()
 
 _client: AsyncOpenAI | None = None
+_local_model = None
 
 
 def _get_openai_client() -> AsyncOpenAI:
@@ -26,6 +27,26 @@ def _get_openai_client() -> AsyncOpenAI:
     if _client is None:
         _client = AsyncOpenAI(api_key=settings.openai_api_key)
     return _client
+
+
+def _get_local_whisper():
+    global _local_model
+    if _local_model is None:
+        from faster_whisper import WhisperModel
+
+        logger.info("Loading local faster-whisper 'base' model (first-time download if needed)...")
+        _local_model = WhisperModel("base", device="cpu", compute_type="int8")
+    return _local_model
+
+
+def _transcribe_local_sync(file_path: str, hint_language: str | None = None) -> tuple[str, str]:
+    model = _get_local_whisper()
+    kwargs: dict = {"beam_size": 3}
+    if hint_language and hint_language in ("en", "hi"):
+        kwargs["language"] = hint_language
+    segments, info = model.transcribe(file_path, **kwargs)
+    text = " ".join(seg.text.strip() for seg in segments).strip()
+    return text, getattr(info, "language", "unknown") or "unknown"
 
 
 async def download_audio(url: str, twilio_sid: str, twilio_token: str) -> bytes:
@@ -78,21 +99,27 @@ async def transcribe_audio(
         tmp.write(audio_bytes)
         tmp.flush()
 
-        with open(tmp.name, "rb") as audio_file:
-            client = _get_openai_client()
-            kwargs: dict = {
-                "model": settings.openai_whisper_model,
-                "file": audio_file,
-                "response_format": "verbose_json",  # Includes language detection
-            }
-            # If user language is hinted, pass it for better accuracy
-            if hint_language:
-                kwargs["language"] = hint_language
-
-            transcript = await client.audio.transcriptions.create(**kwargs)
-
-    text = transcript.text.strip()
-    language = getattr(transcript, "language", "unknown")
+        use_openai = (
+            settings.openai_api_key
+            and settings.openai_api_key not in ("placeholder", "sk-...")
+        )
+        if use_openai:
+            with open(tmp.name, "rb") as audio_file:
+                client = _get_openai_client()
+                kwargs: dict = {
+                    "model": settings.openai_whisper_model,
+                    "file": audio_file,
+                    "response_format": "verbose_json",
+                }
+                if hint_language:
+                    kwargs["language"] = hint_language
+                transcript = await client.audio.transcriptions.create(**kwargs)
+            text = transcript.text.strip()
+            language = getattr(transcript, "language", "unknown")
+        else:
+            text, language = await asyncio.to_thread(
+                _transcribe_local_sync, tmp.name, hint_language
+            )
 
     logger.info(
         "Transcription complete: %d chars, language=%s", len(text), language

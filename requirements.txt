@@ -14,6 +14,7 @@ psycopg2-binary>=2.9.10
 
 # AI / NLP
 openai>=1.55.0
+faster-whisper>=1.1.0
 langdetect>=1.0.9
 
 # Twilio

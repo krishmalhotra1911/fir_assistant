@@ -229,26 +229,17 @@ async def transcribe_audio_upload(
     file: UploadFile = File(...),
     current_user: str = Depends(get_current_user),
 ) -> dict:
-    """Transcribe recorded browser audio or uploaded voice note via Whisper."""
+    """Transcribe recorded browser audio or uploaded voice note via Whisper (OpenAI or local faster-whisper)."""
     audio_bytes = await file.read()
     if not audio_bytes:
         raise HTTPException(status_code=400, detail="Empty audio file")
-
-    settings = get_settings()
-    if not settings.openai_api_key or settings.openai_api_key in ("placeholder", "sk-..."):
-        return {
-            "transcribed": False,
-            "text": "",
-            "language": None,
-            "detail": "Audio recorded! Set OPENAI_API_KEY in .env for automatic Whisper transcription.",
-        }
 
     text, lang = await speech_to_text.transcribe_audio(
         audio_bytes=audio_bytes,
         content_type=file.content_type or "audio/webm",
     )
     return {
-        "transcribed": True,
+        "transcribed": bool(text),
         "text": text,
         "language": lang,
     }
@@ -278,30 +269,26 @@ async def generate_fir_from_audio(
     4. Persist Complaint + FIR owned by the authenticated user.
     """
     audio_bytes = await file.read()
-    settings = get_settings()
     final_text = transcript.strip()
     detected_lang = language
 
-    if (
-        audio_bytes
-        and settings.openai_api_key
-        and settings.openai_api_key not in ("placeholder", "sk-...")
-    ):
+    if audio_bytes:
         try:
             whisper_text, whisper_lang = await speech_to_text.transcribe_audio(
                 audio_bytes=audio_bytes,
                 content_type=file.content_type or "audio/webm",
+                hint_language=language,
             )
             if whisper_text.strip():
                 final_text = whisper_text.strip()
                 detected_lang = detected_lang or whisper_lang
         except Exception as e:
-            logger.warning("Whisper transcription failed, using transcript fallback: %s", e)
+            logger.warning("Audio transcription failed, using transcript fallback: %s", e)
 
     if len(final_text) < 5:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Could not transcribe audio automatically. Set OPENAI_API_KEY in .env for Whisper, or speak/type in Chrome/Edge.",
+            detail="Could not hear clear speech in the audio. Please speak clearly or type your complaint.",
         )
 
     norm_phone = normalize_phone(current_user)
