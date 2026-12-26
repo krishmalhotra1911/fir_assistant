@@ -179,6 +179,10 @@
         </div>
 
         <nav class="flex lg:flex-col gap-1.5 overflow-x-auto">
+          <button id="tab-analytics" onclick="switchTab('analytics')"
+            class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold nav-idle transition whitespace-nowrap cursor-pointer">
+            <span>📊</span> Analytics
+          </button>
           <button id="tab-file" onclick="switchTab('file')"
             class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold nav-active transition whitespace-nowrap cursor-pointer">
             <span>💼</span> Case Details
@@ -191,10 +195,10 @@
             class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold nav-idle transition whitespace-nowrap cursor-pointer">
             <span>💬</span> WhatsApp Bot
           </button>
-          <a href="/docs" target="_blank"
-            class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold nav-idle transition whitespace-nowrap">
-            <span>⚙️</span> API Docs ↗
-          </a>
+          <button id="tab-settings" onclick="switchTab('settings')"
+            class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold nav-idle transition whitespace-nowrap cursor-pointer">
+            <span>⚙️</span> Settings
+          </button>
         </nav>
       </div>
 
@@ -232,38 +236,61 @@
       <section id="panel-file" class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
         <!-- Left Column: Voice Waveform + Statement -->
         <div class="lg:col-span-6 space-y-5">
-          <!-- Voice Note & Dictation Card -->
-          <div class="bento-inner rounded-2xl p-5 space-y-4">
+          <!-- Voice Note & Transcript Card -->
+          <div class="bento-inner rounded-2xl p-5 space-y-3.5">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-300">Voice Note &amp; Transcript</span>
-              <span id="mic-status" class="text-[11px] text-emerald-400 flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Ready
-              </span>
+              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-300">VOICE NOTE &amp; TRANSCRIPT</span>
+              <div class="flex items-center gap-2">
+                <label class="text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-violet-400/25 text-slate-200 cursor-pointer">
+                  Upload Audio
+                  <input id="audio-upload" type="file" accept="audio/*" class="hidden" onchange="loadAudioFile(event)" />
+                </label>
+                <button type="button" onclick="toggleVoiceDictation()" id="mic-btn"
+                  class="text-[11px] px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/30 text-violet-200 cursor-pointer">
+                  🎙️ Dictate
+                </button>
+              </div>
             </div>
+
+            <audio id="audio-player" class="hidden"></audio>
 
             <!-- Waveform Visual -->
             <div id="waveform" class="h-14 flex items-center justify-center gap-1 px-2"></div>
 
-            <!-- Progress + Controls -->
+            <!-- Progress + Time -->
             <div class="space-y-2">
-              <div class="h-1 rounded-full bg-violet-950 overflow-hidden">
-                <div id="wave-progress" class="h-full w-1/3 rounded-full bg-gradient-to-r from-violet-400 to-indigo-400"></div>
+              <div class="h-1.5 rounded-full bg-violet-950 overflow-hidden cursor-pointer" onclick="seekAudio(event)">
+                <div id="wave-progress" class="h-full w-0 rounded-full bg-gradient-to-r from-violet-400 to-indigo-400 transition-all"></div>
               </div>
               <div class="flex items-center justify-between text-[11px] text-slate-400">
-                <span>Tap mic to dictate in Hindi / Hinglish / EN</span>
-                <button type="button" onclick="toggleVoiceDictation()" id="mic-btn"
-                  class="w-9 h-9 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white flex items-center justify-center shadow-md shadow-violet-600/30 transition cursor-pointer"
-                  title="Start/Stop Voice Dictation">
-                  🎙️
-                </button>
+                <span>Duration: <b id="audio-duration" class="text-slate-200">00:00</b></span>
+                <span>Played: <b id="audio-played" class="text-slate-200">00:00</b></span>
               </div>
+            </div>
+
+            <!-- Player Controls -->
+            <div class="flex items-center justify-between pt-1">
+              <span id="mic-status" class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Ready
+              </span>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="skipAudio(-5)" class="text-xs text-slate-400 hover:text-white cursor-pointer" title="Back 5s">⏮</button>
+                <button type="button" onclick="togglePlayAudio()" id="play-btn"
+                  class="w-9 h-9 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white flex items-center justify-center shadow-md shadow-violet-600/30 transition cursor-pointer">
+                  ▶
+                </button>
+                <button type="button" onclick="skipAudio(5)" class="text-xs text-slate-400 hover:text-white cursor-pointer" title="Forward 5s">⏭</button>
+              </div>
+              <span id="recording-ts" class="text-[11px] text-emerald-400 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Live Session
+              </span>
             </div>
           </div>
 
-          <!-- Statement / Intake Card -->
-          <div class="bento-inner rounded-2xl p-5 space-y-4">
+          <!-- Statement / Transcript Card -->
+          <div class="bento-inner rounded-2xl p-5 space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-white">Complaint Statement</span>
+              <span class="text-xs font-bold text-white">Transcript &amp; Complaint Statement</span>
               <div class="flex gap-1.5">
                 <button type="button" onclick="fillSample('hinglish')" class="text-[11px] px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/25 text-violet-200 cursor-pointer">Hinglish</button>
                 <button type="button" onclick="fillSample('en')" class="text-[11px] px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/25 text-violet-200 cursor-pointer">English</button>
@@ -272,9 +299,12 @@
             </div>
 
             <form id="fir-form" class="space-y-3.5">
-              <textarea id="complaint-text" rows="5" required minlength="5"
+              <textarea id="complaint-text" rows="4" required minlength="5" oninput="updateKeywordHighlights()"
                 placeholder="Describe what happened, date, time, location, and suspect details..."
                 class="w-full rounded-xl dark-input px-3.5 py-3 text-xs sm:text-sm leading-relaxed outline-none placeholder:text-slate-500"></textarea>
+
+              <!-- Highlighted Legal Clues Preview -->
+              <div id="keyword-box" class="hidden p-3 rounded-xl bg-[#090c1c]/80 border border-violet-500/20 text-xs leading-relaxed text-slate-300"></div>
 
               <div class="grid grid-cols-2 gap-3">
                 <select id="complaint-lang" class="rounded-xl dark-input px-3 py-2 text-xs outline-none">
@@ -310,6 +340,15 @@
           </div>
 
           <div id="draft-card" class="hidden space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 0: ANALYTICS -->
+      <section id="panel-analytics" class="hidden p-6 space-y-5 flex-1">
+        <div id="analytics-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+        <div class="bento-inner rounded-2xl p-5 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-300">Top Mapped Crime Categories</p>
+          <div id="analytics-breakdown" class="space-y-2 text-xs text-slate-300">Loading analytics...</div>
         </div>
       </section>
 
@@ -361,6 +400,30 @@
           </form>
         </div>
       </section>
+      <!-- TAB 4: SETTINGS -->
+      <section id="panel-settings" class="hidden p-6 space-y-5 flex-1">
+        <div class="max-w-2xl bento-inner rounded-2xl p-6 space-y-4">
+          <h3 class="text-sm font-bold text-white">Workspace Settings</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <span class="text-slate-400 block">Verified Mobile</span>
+              <b id="settings-phone" class="text-white mt-0.5 block"></b>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <span class="text-slate-400 block">Legal Standard</span>
+              <b class="text-violet-300 mt-0.5 block">IPC + BNS 2023 Dual Mapping</b>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <span class="text-slate-400 block">API Documentation</span>
+              <a href="/docs" target="_blank" class="text-violet-300 hover:underline font-semibold mt-0.5 inline-block">Open Swagger Docs ↗</a>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <span class="text-slate-400 block">Emergency Helplines</span>
+              <b class="text-emerald-300 mt-0.5 block">Police 100 / 112 · Cyber 1930</b>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -381,6 +444,60 @@
       bar.style.opacity = i < 15 ? "0.95" : "0.35";
       waveEl.appendChild(bar);
     });
+
+    // Audio player & waveform sync
+    const audioEl = document.getElementById("audio-player");
+    function fmtTime(sec) {
+      if (!isFinite(sec)) return "00:00";
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(Math.floor(sec % 60)).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+    function loadAudioFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      audioEl.src = URL.createObjectURL(file);
+      document.getElementById("mic-status").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span> ${file.name}`;
+    }
+    audioEl.addEventListener("loadedmetadata", () => {
+      document.getElementById("audio-duration").textContent = fmtTime(audioEl.duration);
+    });
+    audioEl.addEventListener("timeupdate", () => {
+      document.getElementById("audio-played").textContent = fmtTime(audioEl.currentTime);
+      const pct = audioEl.duration ? (audioEl.currentTime / audioEl.duration) * 100 : 0;
+      document.getElementById("wave-progress").style.width = `${pct}%`;
+    });
+    audioEl.addEventListener("ended", () => {
+      document.getElementById("play-btn").textContent = "▶";
+    });
+    function togglePlayAudio() {
+      if (!audioEl.src) { toggleVoiceDictation(); return; }
+      const btn = document.getElementById("play-btn");
+      if (audioEl.paused) { audioEl.play(); btn.textContent = "⏸"; }
+      else { audioEl.pause(); btn.textContent = "▶"; }
+    }
+    function skipAudio(delta) {
+      if (audioEl.src) audioEl.currentTime = Math.max(0, audioEl.currentTime + delta);
+    }
+    function seekAudio(e) {
+      if (!audioEl.src || !audioEl.duration) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      audioEl.currentTime = ((e.clientX - rect.left) / rect.width) * audioEl.duration;
+    }
+
+    function updateKeywordHighlights() {
+      const raw = document.getElementById("complaint-text").value.trim();
+      const box = document.getElementById("keyword-box");
+      if (!raw) { box.classList.add("hidden"); return; }
+      const escaped = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const kwRegex = /\b(theft|stolen|snatch|cheen|chori|robbery|assault|maara|mara|beat|otp|upi|fraud|murder|kidnap|harass|police|bike|phone|kal|aaj|\d{1,2}:\d{2}\s*(?:am|pm)?|\d{1,2}\s*baje)\b/gi;
+      const highlighted = escaped.replace(
+        kwRegex,
+        '<span class="px-1.5 py-0.5 rounded bg-violet-500/30 border border-violet-400/40 text-violet-100 font-semibold">$1</span>'
+      );
+      box.innerHTML = `<span class="text-[10px] uppercase tracking-wider text-violet-300 font-bold block mb-1">Detected Legal Clues</span>${highlighted}`;
+      box.classList.remove("hidden");
+    }
 
     // Browser Voice Dictation (Web Speech API)
     let recognition = null;
@@ -429,6 +546,7 @@
       document.getElementById("app-view").classList.toggle("hidden", !loggedIn);
       if (loggedIn) {
         document.getElementById("user-badge").textContent = currentUserPhone;
+        document.getElementById("settings-phone").textContent = currentUserPhone;
       }
     }
 
@@ -512,14 +630,41 @@
     });
 
     function switchTab(tab) {
-      const titles = { file: "Case Details", list: "My Cases", chat: "WhatsApp Bot" };
+      const titles = { analytics: "Analytics", file: "Case Details", list: "My Cases", chat: "WhatsApp Bot", settings: "Settings" };
       document.getElementById("page-title").textContent = titles[tab];
-      ["file", "list", "chat"].forEach((t) => {
+      ["analytics", "file", "list", "chat", "settings"].forEach((t) => {
         document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
         document.getElementById(`tab-${t}`).className =
           `flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer ${t === tab ? "nav-active" : "nav-idle"}`;
       });
       if (tab === "list") loadFirs();
+      if (tab === "analytics") loadAnalytics();
+    }
+
+    async function loadAnalytics() {
+      const grid = document.getElementById("analytics-grid");
+      const breakdown = document.getElementById("analytics-breakdown");
+      try {
+        const res = await fetch("/api/v1/fir", { headers: authHeaders() });
+        if (res.status === 401) { logout(); return; }
+        const list = await res.json();
+        const total = list.length;
+        const avgConf = total ? Math.round(list.reduce((a, f) => a + (f.confidence_score || 0), 0) / total * 100) : 0;
+        const totalSections = list.reduce((a, f) => a + (f.ipc_sections?.length || 0) + (f.bns_sections?.length || 0), 0);
+        grid.innerHTML = `
+          <div class="bento-inner rounded-2xl p-5"><span class="text-xs text-slate-400">Total Cases</span><p class="text-2xl font-bold text-white mt-1">${total}</p></div>
+          <div class="bento-inner rounded-2xl p-5"><span class="text-xs text-slate-400">Avg. Match Confidence</span><p class="text-2xl font-bold text-violet-300 mt-1">${avgConf}%</p></div>
+          <div class="bento-inner rounded-2xl p-5"><span class="text-xs text-slate-400">Legal Sections Mapped</span><p class="text-2xl font-bold text-emerald-300 mt-1">${totalSections}</p></div>
+        `;
+        const counts = {};
+        list.forEach((f) => { const k = f.incident_type || "General"; counts[k] = (counts[k] || 0) + 1; });
+        const entries = Object.entries(counts);
+        breakdown.innerHTML = entries.length
+          ? entries.map(([k, v]) => `<div class="flex justify-between p-2.5 rounded-xl bg-white/5"><span>${k}</span><b class="text-violet-300">${v}</b></div>`).join("")
+          : `<p class="text-slate-400">No case data yet. File a complaint in Case Details to see analytics.</p>`;
+      } catch (err) {
+        breakdown.textContent = err.message;
+      }
     }
 
     async function downloadPdf(firId) {
@@ -604,6 +749,7 @@
       } else {
         box.value = "Someone called pretending to be my bank manager and tricked me into sharing an OTP, resulting in Rs 45,000 unauthorized UPI transfer from my SBI account yesterday evening.";
       }
+      updateKeywordHighlights();
     }
 
     function attachLocation() {
@@ -626,6 +772,15 @@
     function toggleDetail(id) {
       const el = document.getElementById(id);
       if (el) el.classList.toggle("hidden");
+    }
+
+    function toggleSelectSection(btn) {
+      const isSelected = btn.dataset.selected !== "false";
+      btn.dataset.selected = isSelected ? "false" : "true";
+      btn.textContent = isSelected ? "Select" : "Selected ✓";
+      btn.className = isSelected
+        ? "px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-violet-400/25 text-[11px] font-semibold text-slate-300 cursor-pointer"
+        : "px-2.5 py-1 rounded-lg bg-violet-500/20 border border-violet-400/35 text-[11px] font-semibold text-violet-200 cursor-pointer";
     }
 
     function renderLegalCards(sections, confPct) {
@@ -651,7 +806,8 @@
             </div>
             <div class="flex items-center justify-between pt-1">
               <span class="text-xs font-semibold text-violet-300">High Match (${confPct}%)</span>
-              <span class="px-2.5 py-1 rounded-lg bg-violet-500/15 border border-violet-400/30 text-[11px] font-semibold text-violet-200">Selected</span>
+              <button type="button" onclick="toggleSelectSection(this)" data-selected="true"
+                class="px-2.5 py-1 rounded-lg bg-violet-500/20 border border-violet-400/35 text-[11px] font-semibold text-violet-200 cursor-pointer">Selected ✓</button>
             </div>
           </div>
         `;
