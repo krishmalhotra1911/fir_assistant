@@ -351,3 +351,58 @@ def test_generate_fir_from_audio_with_location():
         assert data["user_latitude"] == 28.6315
     finally:
         app.dependency_overrides.clear()
+
+
+def test_register_and_password_login():
+    from app.core.auth import hash_password
+    from app.models.user import User
+
+    existing_none = MagicMock()
+    existing_none.scalar_one_or_none.return_value = None
+
+    created_user = User(
+        id=uuid.uuid4(),
+        phone="krish_19",
+        full_name="Krish Malhotra",
+        password_hash=hash_password("secret123"),
+    )
+    found_user = MagicMock()
+    found_user.scalar_one_or_none.return_value = created_user
+
+    mock_db = AsyncMock()
+    mock_db.add = MagicMock()
+    mock_db.flush = AsyncMock()
+    mock_db.execute = AsyncMock(side_effect=[existing_none, found_user])
+
+    async def override_get_db():
+        yield mock_db
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        with TestClient(app) as client:
+            reg_res = client.post(
+                "/api/v1/auth/register",
+                json={
+                    "user_id": "krish_19",
+                    "password": "secret123",
+                    "full_name": "Krish Malhotra",
+                },
+            )
+            assert reg_res.status_code == 201
+            assert reg_res.json()["phone"] == "krish_19"
+
+            login_res = client.post(
+                "/api/v1/auth/login",
+                json={"user_id": "krish_19", "password": "secret123"},
+            )
+            assert login_res.status_code == 200
+            token = login_res.json()["access_token"]
+
+            me_res = client.get(
+                "/api/v1/auth/me",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            assert me_res.status_code == 200
+            assert me_res.json()["phone"] == "krish_19"
+    finally:
+        app.dependency_overrides.clear()

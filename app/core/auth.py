@@ -27,14 +27,33 @@ TOKEN_TTL_SECONDS = 86400 * 7  # 7 days
 
 
 def normalize_phone(phone: str) -> str:
-    """Normalize phone numbers to +91XXXXXXXXXX or +<digits>."""
+    """Normalize phone numbers or user IDs cleanly."""
     cleaned = phone.replace("whatsapp:", "").strip()
+    if any(ch.isalpha() for ch in cleaned):
+        return cleaned.lower()
     digits = "".join(ch for ch in cleaned if ch.isdigit())
     if len(digits) == 10:
         return f"+91{digits}"
     if digits:
         return f"+{digits}"
     return cleaned
+
+
+def hash_password(password: str) -> str:
+    """Hash a password using PBKDF2-HMAC-SHA256 with a random 16-byte salt."""
+    salt = secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100_000)
+    return f"{salt}${dk.hex()}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    """Verify a plaintext password against a stored PBKDF2 hash."""
+    try:
+        salt, expected_hex = stored_hash.split("$", 1)
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100_000)
+        return hmac.compare_digest(dk.hex(), expected_hex)
+    except Exception:
+        return False
 
 
 def generate_otp(phone: str) -> str:

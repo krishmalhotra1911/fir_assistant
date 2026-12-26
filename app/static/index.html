@@ -109,48 +109,66 @@
         </div>
       </div>
 
-      <!-- Right Login Box -->
-      <div class="lg:col-span-6 bento-inner rounded-3xl p-7 sm:p-9 space-y-6">
-        <div>
-          <span id="login-step-badge" class="inline-block px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200 text-[11px] font-semibold">
-            Step 1 of 2 · Mobile Verification
-          </span>
-          <h2 class="text-2xl font-bold text-white mt-3">Sign in to Workspace</h2>
-          <p class="text-xs text-slate-400 mt-1">Verify your mobile number via 6-digit OTP.</p>
+      <!-- Right Login / Register Box -->
+      <div class="lg:col-span-6 bento-inner rounded-3xl p-7 sm:p-9 space-y-5">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 id="auth-heading" class="text-2xl font-bold text-white">Sign in to Workspace</h2>
+            <p class="text-xs text-slate-400 mt-1">Private access with your User ID / Mobile &amp; Password.</p>
+          </div>
         </div>
 
-        <form id="otp-request-form" class="space-y-4">
+        <!-- Switcher: Sign In / Create Account -->
+        <div class="grid grid-cols-2 gap-1.5 bg-[#090c1c] p-1 rounded-2xl border border-violet-500/25">
+          <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')"
+            class="py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 text-white transition cursor-pointer">
+            Sign In
+          </button>
+          <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')"
+            class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
+            Create Account
+          </button>
+        </div>
+
+        <!-- Sign In Form -->
+        <form id="login-form" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-2">Mobile Number</label>
-            <div class="flex items-center rounded-2xl dark-input overflow-hidden">
-              <span class="px-4 py-3.5 text-sm font-semibold text-violet-300 border-r border-violet-500/25 bg-violet-500/10">+91</span>
-              <input id="login-phone" type="tel" required minlength="10" placeholder="9876543210"
-                class="w-full px-4 py-3.5 text-base bg-transparent text-white outline-none placeholder:text-slate-500" />
-            </div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">User ID or Mobile Number</label>
+            <input id="signin-id" type="text" required minlength="3" placeholder="e.g. 9876543210 or krish_19"
+              class="w-full rounded-2xl dark-input px-4 py-3 text-sm outline-none placeholder:text-slate-500" />
           </div>
-          <button id="send-otp-btn" type="submit"
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
+            <input id="signin-pass" type="password" required minlength="6" placeholder="••••••••"
+              class="w-full rounded-2xl dark-input px-4 py-3 text-sm outline-none placeholder:text-slate-500" />
+          </div>
+          <button id="signin-btn" type="submit"
             class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-bold transition shadow-lg shadow-violet-600/25 cursor-pointer">
-            Send Verification OTP →
+            Sign In to Cases →
           </button>
         </form>
 
-        <form id="otp-verify-form" class="hidden space-y-4">
-          <div id="otp-info" class="p-3.5 rounded-2xl bg-violet-500/15 border border-violet-400/30 text-xs text-violet-100 leading-relaxed"></div>
+        <!-- Register Form -->
+        <form id="register-form" class="hidden space-y-3.5">
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-2">Enter 6-Digit OTP</label>
-            <input id="login-otp" type="text" required minlength="6" maxlength="6" placeholder="• • • • • •"
-              class="w-full rounded-2xl dark-input px-4 py-3.5 text-lg tracking-[0.4em] text-center font-mono font-bold outline-none" />
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Full Name (optional)</label>
+            <input id="reg-name" type="text" placeholder="e.g. Rajesh Kumar"
+              class="w-full rounded-2xl dark-input px-4 py-2.5 text-sm outline-none placeholder:text-slate-500" />
           </div>
-          <div class="flex gap-3">
-            <button type="submit"
-              class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-bold transition cursor-pointer">
-              Verify &amp; Open Cases
-            </button>
-            <button type="button" onclick="resetLoginForm()"
-              class="px-4 py-3.5 rounded-2xl border border-violet-500/30 text-xs font-semibold text-slate-300 hover:bg-white/5 cursor-pointer">
-              Change
-            </button>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">User ID or Mobile Number *</label>
+            <input id="reg-id" type="text" required minlength="3" placeholder="e.g. 9876543210 or krish_19"
+              class="w-full rounded-2xl dark-input px-4 py-2.5 text-sm outline-none placeholder:text-slate-500" />
           </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Create Password (min 6 chars) *</label>
+            <input id="reg-pass" type="password" required minlength="6" placeholder="••••••••"
+              class="w-full rounded-2xl dark-input px-4 py-2.5 text-sm outline-none placeholder:text-slate-500" />
+          </div>
+          <button id="reg-btn" type="submit"
+            class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-bold transition shadow-lg shadow-violet-600/25 cursor-pointer">
+            Create Account &amp; Continue →
+          </button>
         </form>
 
         <div id="login-error" class="hidden p-3.5 rounded-2xl bg-red-500/15 border border-red-400/30 text-xs text-red-200"></div>
@@ -717,63 +735,42 @@
     }
 
     function resetLoginForm() {
-      document.getElementById("otp-verify-form").classList.add("hidden");
-      document.getElementById("otp-request-form").classList.remove("hidden");
       document.getElementById("login-error").classList.add("hidden");
-      document.getElementById("login-otp").value = "";
-      document.getElementById("login-step-badge").textContent = "Step 1 of 2 · Mobile Verification";
+      switchAuthTab("login");
     }
 
-    document.getElementById("otp-request-form").addEventListener("submit", async (e) => {
+    function switchAuthTab(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("login-form").classList.toggle("hidden", !isLogin);
+      document.getElementById("register-form").classList.toggle("hidden", isLogin);
+      document.getElementById("auth-heading").textContent = isLogin ? "Sign in to Workspace" : "Create Private Account";
+      document.getElementById("auth-tab-login").className = isLogin
+        ? "py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 text-white transition cursor-pointer"
+        : "py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer";
+      document.getElementById("auth-tab-register").className = !isLogin
+        ? "py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 text-white transition cursor-pointer"
+        : "py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer";
+      document.getElementById("login-error").classList.add("hidden");
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const errBox = document.getElementById("login-error");
-      const btn = document.getElementById("send-otp-btn");
+      const btn = document.getElementById("signin-btn");
       errBox.classList.add("hidden");
       btn.disabled = true;
-      btn.textContent = "Sending OTP...";
+      btn.textContent = "Signing in...";
       try {
-        const phone = document.getElementById("login-phone").value.trim();
-        const res = await fetch("/api/v1/auth/request-otp", {
+        const res = await fetch("/api/v1/auth/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone }),
+          body: JSON.stringify({
+            user_id: document.getElementById("signin-id").value.trim(),
+            password: document.getElementById("signin-pass").value,
+          }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Could not send OTP");
-        document.getElementById("login-phone").value = data.phone;
-        const info = document.getElementById("otp-info");
-        info.innerHTML = data.delivered_via === "whatsapp"
-          ? `OTP sent via WhatsApp to <b>${data.phone}</b>.`
-          : `Verification OTP for <b>${data.phone}</b>: <b class="font-mono text-sm">${data.demo_otp}</b>`;
-        if (data.demo_otp && data.delivered_via === "whatsapp") {
-          info.innerHTML += ` (Test OTP: <b class="font-mono">${data.demo_otp}</b>)`;
-        }
-        document.getElementById("otp-request-form").classList.add("hidden");
-        document.getElementById("otp-verify-form").classList.remove("hidden");
-        document.getElementById("login-step-badge").textContent = "Step 2 of 2 · Enter OTP";
-      } catch (err) {
-        errBox.textContent = err.message;
-        errBox.classList.remove("hidden");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Send Verification OTP →";
-      }
-    });
-
-    document.getElementById("otp-verify-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const errBox = document.getElementById("login-error");
-      errBox.classList.add("hidden");
-      try {
-        const phone = document.getElementById("login-phone").value.trim();
-        const otp = document.getElementById("login-otp").value.trim();
-        const res = await fetch("/api/v1/auth/verify-otp", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone, otp }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "OTP verification failed");
+        if (!res.ok) throw new Error(data.detail || "Sign in failed");
         authToken = data.access_token;
         currentUserPhone = data.phone;
         localStorage.setItem("fir_auth_token", authToken);
@@ -782,6 +779,42 @@
       } catch (err) {
         errBox.textContent = err.message;
         errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Cases →";
+      }
+    });
+
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("login-error");
+      const btn = document.getElementById("reg-btn");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Creating account...";
+      try {
+        const res = await fetch("/api/v1/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            full_name: document.getElementById("reg-name").value.trim() || null,
+            user_id: document.getElementById("reg-id").value.trim(),
+            password: document.getElementById("reg-pass").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Registration failed");
+        authToken = data.access_token;
+        currentUserPhone = data.phone;
+        localStorage.setItem("fir_auth_token", authToken);
+        localStorage.setItem("fir_user_phone", currentUserPhone);
+        showAuthState();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Account & Continue →";
       }
     });
 
