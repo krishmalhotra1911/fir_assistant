@@ -3,169 +3,260 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FIR Assistant — AI-Powered Citizen FIR Portal</title>
+  <title>FIR Assistant — Spatial AI Citizen Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background: #050814;
+      background-image:
+        radial-gradient(at 12% 18%, rgba(56, 189, 248, 0.16) 0px, transparent 50%),
+        radial-gradient(at 88% 12%, rgba(99, 102, 241, 0.18) 0px, transparent 48%),
+        radial-gradient(at 50% 92%, rgba(16, 185, 129, 0.12) 0px, transparent 52%);
+      background-attachment: fixed;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    }
+    .spatial-glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.03));
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 24px 60px -15px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+    }
+    .spatial-panel {
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+    }
+    .spatial-input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      transition: all 0.2s ease;
+    }
+    .spatial-input:focus {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+    .spatial-pill-active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(99, 102, 241, 0.28));
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #ffffff;
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .spatial-pill-idle {
+      border: 1px solid transparent;
+      color: rgba(226, 232, 240, 0.65);
+    }
+    .spatial-pill-idle:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+    .spatial-card-hover {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+    .spatial-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(125, 211, 252, 0.32);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 999px; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
-  <!-- Navbar -->
-  <header class="bg-blue-950 text-white shadow-md">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">🚔</span>
+<body class="text-slate-100 min-h-screen flex flex-col selection:bg-sky-500/30">
+  <!-- Floating Spatial Header -->
+  <header class="sticky top-0 z-30 pt-4 px-4">
+    <div class="max-w-6xl mx-auto spatial-glass rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400/30 to-indigo-500/30 border border-white/20 flex items-center justify-center text-xl shadow-inner">
+          🚔
+        </div>
         <div>
-          <h1 class="text-lg font-bold tracking-tight">FIR Assistant India</h1>
-          <p class="text-xs text-blue-200">Voice-First &amp; Multilingual AI FIR Draft System (IPC + BNS 2023)</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">FIR Assistant India</h1>
+          <p class="text-[11px] text-slate-300/80">Spatial AI Legal Portal · Hindi / Hinglish / English · IPC &amp; BNS 2023</p>
         </div>
       </div>
-      <div class="flex items-center gap-3 text-sm">
-        <span id="health-badge" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-medium">
-          Checking API...
+
+      <!-- Spatial Floating Dock Tabs -->
+      <nav class="flex items-center gap-1.5 bg-black/25 p-1 rounded-full border border-white/10">
+        <button id="tab-file" onclick="switchTab('file')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition spatial-pill-active">
+          📄 File FIR
+        </button>
+        <button id="tab-chat" onclick="switchTab('chat')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition spatial-pill-idle">
+          💬 WhatsApp Bot
+        </button>
+        <button id="tab-list" onclick="switchTab('list')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition spatial-pill-idle">
+          📋 Dashboard
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2.5 text-xs">
+        <span id="health-badge" class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-slate-300 font-medium flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-slate-400 animate-pulse"></span> Checking API
         </span>
-        <a href="/docs" target="_blank" class="px-3 py-1.5 rounded-lg bg-blue-800 hover:bg-blue-700 transition font-medium">
-          API Docs
+        <a href="/docs" target="_blank"
+          class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition font-medium">
+          API Docs ↗
         </a>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1">
-    <!-- Tabs -->
-    <div class="flex flex-wrap gap-2 border-b border-slate-200 mb-6">
-      <button id="tab-file" onclick="switchTab('file')"
-        class="px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-700 text-blue-700">
-        📄 File New FIR Draft
-      </button>
-      <button id="tab-chat" onclick="switchTab('chat')"
-        class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
-        💬 WhatsApp Bot Simulator
-      </button>
-      <button id="tab-list" onclick="switchTab('list')"
-        class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
-        📋 Recent FIRs Dashboard
-      </button>
-    </div>
-
+  <!-- Main Workspace -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-7 flex-1">
     <!-- Tab 1: File New FIR -->
-    <section id="panel-file" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Form -->
-      <div class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 p-6 h-fit">
-        <h2 class="text-base font-bold text-slate-800 mb-1">Describe the Incident</h2>
-        <p class="text-xs text-slate-500 mb-4">Write in English, Hindi, or Hinglish. Only state facts you know.</p>
+    <section id="panel-file" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Input Glass Card -->
+      <div class="lg:col-span-5 spatial-glass rounded-3xl p-6 space-y-5">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-sky-300 font-semibold">Voice &amp; Text Intake</span>
+          <h2 class="text-lg font-bold text-white mt-0.5">Describe the Incident</h2>
+          <p class="text-xs text-slate-300/75 mt-0.5">Write naturally in English, Hindi, or Hinglish. Only state facts you know.</p>
+        </div>
 
         <!-- Quick Samples -->
-        <div class="flex flex-wrap gap-1.5 mb-3">
-          <button type="button" onclick="fillSample('hinglish')" class="text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100">
-            Hinglish Sample
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="fillSample('hinglish')"
+            class="text-xs px-3 py-1.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-sky-200 transition">
+            ✨ Hinglish Theft
           </button>
-          <button type="button" onclick="fillSample('en')" class="text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100">
-            English Sample
+          <button type="button" onclick="fillSample('en')"
+            class="text-xs px-3 py-1.5 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/25 text-indigo-200 transition">
+            ✨ English Theft
           </button>
-          <button type="button" onclick="fillSample('cyber')" class="text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100">
-            Cyber Fraud Sample
+          <button type="button" onclick="fillSample('cyber')"
+            class="text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/25 text-emerald-200 transition">
+            ✨ Cyber Fraud
           </button>
         </div>
 
         <form id="fir-form" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Complaint Statement *</label>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Complaint Statement *</label>
             <textarea id="complaint-text" rows="5" required minlength="5"
               placeholder="e.g., Mera naam Rajesh hai. Kal raat 10:30 baje Connaught Place ke paas do ladko ne black bike pe mera phone cheen liya..."
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
+              class="w-full rounded-2xl spatial-input px-4 py-3 text-sm outline-none placeholder:text-slate-500"></textarea>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Phone (optional)</label>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Phone (optional)</label>
               <input id="complaint-phone" type="text" placeholder="+919876543210"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                class="w-full rounded-xl spatial-input px-3.5 py-2.5 text-sm outline-none placeholder:text-slate-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Language</label>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Language</label>
               <select id="complaint-lang"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-                <option value="">Auto-detect</option>
-                <option value="en">English</option>
-                <option value="hi">Hindi</option>
-                <option value="hinglish">Hinglish</option>
+                class="w-full rounded-xl spatial-input px-3.5 py-2.5 text-sm outline-none">
+                <option value="" class="bg-slate-900">Auto-detect</option>
+                <option value="en" class="bg-slate-900">English</option>
+                <option value="hi" class="bg-slate-900">Hindi</option>
+                <option value="hinglish" class="bg-slate-900">Hinglish</option>
               </select>
             </div>
           </div>
 
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+          <div class="flex items-center justify-between spatial-panel rounded-2xl px-4 py-3">
             <div>
-              <p class="text-xs font-semibold text-slate-700">Nearest Police Station</p>
-              <p id="geo-status" class="text-[11px] text-slate-500">Location not attached</p>
+              <p class="text-xs font-semibold text-white">Nearest Police Station</p>
+              <p id="geo-status" class="text-[11px] text-slate-400">GPS location not attached</p>
             </div>
             <button type="button" onclick="attachLocation()"
-              class="text-xs px-3 py-1.5 rounded-md bg-white border border-slate-300 hover:bg-slate-100 font-medium">
+              class="text-xs px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white font-medium transition">
               📍 Use GPS
             </button>
           </div>
 
           <button id="submit-btn" type="submit"
-            class="w-full py-2.5 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm transition shadow-sm">
+            class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold text-sm transition shadow-lg shadow-sky-500/25">
             Generate Structured FIR Draft
           </button>
         </form>
 
-        <div id="form-error" class="hidden mt-3 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"></div>
+        <div id="form-error" class="hidden p-3.5 rounded-2xl bg-red-500/15 border border-red-400/30 text-xs text-red-200"></div>
       </div>
 
-      <!-- Draft Preview -->
+      <!-- Draft Preview Glass Card -->
       <div class="lg:col-span-7">
-        <div id="draft-empty" class="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-400">
-          <p class="text-3xl mb-2">📄</p>
-          <p class="text-sm font-medium text-slate-600">Your structured FIR draft will appear here</p>
-          <p class="text-xs mt-1">Includes IPC &amp; BNS 2023 section mapping, confidence score, and PDF export.</p>
+        <div id="draft-empty" class="spatial-glass rounded-3xl p-12 text-center">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-3xl mb-4">
+            📄
+          </div>
+          <p class="text-base font-semibold text-white">Structured FIR Draft Canvas</p>
+          <p class="text-xs text-slate-300/75 mt-1.5 max-w-md mx-auto">
+            Submit a complaint on the left to generate IPC &amp; BNS 2023 legal mappings, nearest police station directions, and an official printable PDF.
+          </p>
         </div>
-        <div id="draft-card" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-5"></div>
+        <div id="draft-card" class="hidden spatial-glass rounded-3xl p-6 space-y-5"></div>
       </div>
     </section>
 
-    <!-- Tab 2: WhatsApp Bot Simulator -->
+    <!-- Tab 2: Spatial WhatsApp Bot Simulator -->
     <section id="panel-chat" class="hidden max-w-3xl mx-auto">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[600px]">
+      <div class="spatial-glass rounded-3xl overflow-hidden flex flex-col h-[620px]">
         <!-- Chat Header -->
-        <div class="bg-emerald-800 text-white px-4 py-3 flex items-center justify-between">
+        <div class="bg-gradient-to-r from-emerald-900/70 to-teal-900/60 border-b border-white/10 px-5 py-3.5 flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-full bg-emerald-600 flex items-center justify-center text-lg">🚔</div>
+            <div class="w-10 h-10 rounded-2xl bg-emerald-500/25 border border-emerald-400/30 flex items-center justify-center text-xl">
+              🚔
+            </div>
             <div>
-              <p class="text-sm font-bold">FIR Assistant Bot</p>
-              <p class="text-[11px] text-emerald-200">Online · Multi-turn Hindi / Hinglish / English</p>
+              <p class="text-sm font-bold text-white">FIR Assistant WhatsApp Bot</p>
+              <p class="text-[11px] text-emerald-200/80 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Live Multi-Turn AI · Hindi / Hinglish / English
+              </p>
             </div>
           </div>
           <div class="flex gap-2">
-            <button onclick="sendChatMessage('RESTART')" class="text-xs px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600">
+            <button onclick="sendChatMessage('RESTART')"
+              class="text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition">
               🔄 New FIR
             </button>
-            <button onclick="sendChatLocation()" class="text-xs px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600">
+            <button onclick="sendChatLocation()"
+              class="text-xs px-3 py-1.5 rounded-full bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/30 text-emerald-100 transition">
               📍 Share GPS
             </button>
           </div>
         </div>
 
         <!-- Messages -->
-        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#efeae2]">
-          <div class="bg-white rounded-lg px-3.5 py-2.5 shadow-sm max-w-[85%] text-xs text-slate-800">
-            Namaste! Main aapka <b>FIR Assistant Bot</b> hoon. Neeche <b>Hi</b> bhej kar shuru karein ya seedha apni complaint likhein.
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-3 bg-slate-950/40">
+          <div class="spatial-panel rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%] text-xs text-slate-100 leading-relaxed">
+            Namaste! Main aapka <b class="text-sky-300">FIR Assistant Bot</b> hoon. Neeche <b>Hi</b> tap karein ya seedha apni complaint likhein.
           </div>
         </div>
 
         <!-- Quick Replies -->
-        <div class="bg-slate-50 px-3 py-2 border-t border-slate-200 flex flex-wrap gap-1.5">
-          <button onclick="sendChatMessage('Hi')" class="text-xs px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:bg-slate-100">Hi</button>
-          <button onclick="sendChatMessage('Mera naam Rajesh Kumar hai. Kal raat 10:30 baje Connaught Place, New Delhi ke paas mera phone cheen liya.')" class="text-xs px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:bg-slate-100">Sample Theft</button>
-          <button onclick="sendChatMessage('meromaara bhi h')" class="text-xs px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:bg-slate-100">+ Assault Clue</button>
-          <button onclick="sendChatMessage('CONFIRM')" class="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100">✅ Confirm FIR</button>
-          <button onclick="sendChatMessage('ONLINE')" class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-300 hover:bg-blue-100">🌐 Online Guide</button>
+        <div class="bg-black/25 px-4 py-2.5 border-t border-white/10 flex flex-wrap gap-2">
+          <button onclick="sendChatMessage('Hi')" class="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition">Hi</button>
+          <button onclick="sendChatMessage('Mera naam Rajesh Kumar hai. Kal raat 10:30 baje Connaught Place, New Delhi ke paas mera phone cheen liya.')"
+            class="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition">Sample Theft</button>
+          <button onclick="sendChatMessage('meromaara bhi h')"
+            class="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition">+ Assault Clue</button>
+          <button onclick="sendChatMessage('CONFIRM')"
+            class="text-xs px-3 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 transition">✅ Confirm FIR</button>
+          <button onclick="sendChatMessage('ONLINE')"
+            class="text-xs px-3 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 transition">🌐 Online Guide</button>
         </div>
 
         <!-- Input Bar -->
-        <form id="chat-form" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+        <form id="chat-form" class="p-3.5 bg-black/30 border-t border-white/10 flex gap-2.5">
           <input id="chat-input" type="text" placeholder="Type a message (Hindi / Hinglish / English)..."
-            class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
-          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
+            class="flex-1 rounded-full spatial-input px-4 py-2.5 text-sm outline-none placeholder:text-slate-500" />
+          <button type="submit"
+            class="px-5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-sm font-semibold transition shadow-lg shadow-emerald-500/20">
             Send
           </button>
         </form>
@@ -173,11 +264,12 @@
     </section>
 
     <!-- Tab 3: Recent FIRs -->
-    <section id="panel-list" class="hidden space-y-4">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center gap-3">
+    <section id="panel-list" class="hidden space-y-5">
+      <div class="spatial-glass rounded-2xl p-4 flex flex-wrap items-center gap-3">
         <input id="filter-phone" type="text" placeholder="Filter by phone (e.g. +919876543210) or leave blank for all"
-          class="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
-        <button onclick="loadFirs()" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">
+          class="flex-1 min-w-[220px] rounded-xl spatial-input px-4 py-2.5 text-sm outline-none placeholder:text-slate-500" />
+        <button onclick="loadFirs()"
+          class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-sm font-semibold transition">
           Refresh List
         </button>
       </div>
@@ -185,8 +277,8 @@
     </section>
   </main>
 
-  <footer class="text-center text-xs text-slate-400 py-4 border-t border-slate-200 bg-white">
-    AI-generated FIR drafts are for citizen assistance. Always verify &amp; sign the formal FIR at a police station. Emergency: 100 / 112.
+  <footer class="text-center text-[11px] text-slate-400/80 py-4 border-t border-white/10 bg-black/20 backdrop-blur-md">
+    AI-generated FIR drafts are for citizen assistance. Always verify &amp; sign the formal FIR at a police station. Emergency: <span class="text-white font-semibold">100 / 112</span> · Cyber Helpline: <span class="text-white font-semibold">1930</span>
   </footer>
 
   <script>
@@ -199,15 +291,15 @@
         const res = await fetch("/health/ready");
         const data = await res.json();
         if (data.status === "ready") {
-          badge.textContent = "API + DB Ready";
-          badge.className = "px-2.5 py-1 rounded-full bg-emerald-900/60 text-emerald-200 text-xs font-medium";
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span> API + DB Ready`;
+          badge.className = "px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 font-medium flex items-center gap-1.5";
         } else {
-          badge.textContent = "API Up (DB Offline)";
-          badge.className = "px-2.5 py-1 rounded-full bg-amber-900/60 text-amber-200 text-xs font-medium";
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> API Up (DB Offline)`;
+          badge.className = "px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 font-medium flex items-center gap-1.5";
         }
       } catch {
-        badge.textContent = "API Unreachable";
-        badge.className = "px-2.5 py-1 rounded-full bg-red-900/60 text-red-200 text-xs font-medium";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> API Offline`;
+        badge.className = "px-3 py-1.5 rounded-full bg-red-500/15 border border-red-400/30 text-red-200 font-medium flex items-center gap-1.5";
       }
     }
 
@@ -215,8 +307,8 @@
       ["file", "chat", "list"].forEach((t) => {
         document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
         document.getElementById(`tab-${t}`).className = t === tab
-          ? "px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-700 text-blue-700"
-          : "px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800";
+          ? "px-3.5 py-1.5 rounded-full text-xs font-semibold transition spatial-pill-active"
+          : "px-3.5 py-1.5 rounded-full text-xs font-semibold transition spatial-pill-idle";
       });
       if (tab === "list") loadFirs();
     }
@@ -229,8 +321,8 @@
       wrap.className = isUser ? "flex justify-end" : "flex justify-start";
       const bubble = document.createElement("div");
       bubble.className = isUser
-        ? "bg-[#d9fdd3] text-slate-900 rounded-lg px-3.5 py-2.5 shadow-sm max-w-[85%] text-xs whitespace-pre-wrap"
-        : "bg-white text-slate-800 rounded-lg px-3.5 py-2.5 shadow-sm max-w-[85%] text-xs whitespace-pre-wrap";
+        ? "bg-gradient-to-br from-emerald-500/35 to-teal-600/35 border border-emerald-400/30 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 shadow-md max-w-[85%] text-xs whitespace-pre-wrap leading-relaxed"
+        : "spatial-panel text-slate-100 rounded-2xl rounded-tl-sm px-4 py-2.5 shadow-md max-w-[85%] text-xs whitespace-pre-wrap leading-relaxed";
       bubble.textContent = text;
       wrap.appendChild(bubble);
       box.appendChild(wrap);
@@ -301,12 +393,15 @@
       );
     }
 
-    function renderSections(sections, color) {
+    function renderSections(sections, palette) {
       if (!sections || !sections.length) return `<span class="text-xs text-slate-400">None mapped</span>`;
+      const cls = palette === "sky"
+        ? "bg-sky-500/15 border-sky-400/25 text-sky-200"
+        : "bg-indigo-500/15 border-indigo-400/25 text-indigo-200";
       return sections.map(s => `
-        <div class="p-2.5 rounded-lg bg-${color}-50 border border-${color}-200">
-          <div class="font-semibold text-xs text-${color}-900">${s.act} Section ${s.section_number} — ${s.description || ""}</div>
-          ${s.relevance ? `<div class="text-[11px] text-${color}-700 mt-0.5">${s.relevance}</div>` : ""}
+        <div class="p-3 rounded-xl border ${cls}">
+          <div class="font-semibold text-xs text-white">${s.act} Section ${s.section_number} — ${s.description || ""}</div>
+          ${s.relevance ? `<div class="text-[11px] opacity-80 mt-0.5">${s.relevance}</div>` : ""}
         </div>
       `).join("");
     }
@@ -318,56 +413,56 @@
       const conf = fir.confidence_score != null ? Math.round(fir.confidence_score * 100) : 0;
 
       card.innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
           <div>
-            <span class="text-[11px] uppercase tracking-wider font-bold text-blue-700">FIR Draft</span>
-            <h3 class="text-lg font-bold text-slate-900">${fir.incident_type || "General Complaint"}</h3>
-            <p class="text-xs text-slate-400 font-mono">ID: ${fir.id}</p>
+            <span class="text-[10px] uppercase tracking-widest font-bold text-sky-300">Structured FIR Draft</span>
+            <h3 class="text-xl font-bold text-white mt-0.5">${fir.incident_type || "General Complaint"}</h3>
+            <p class="text-[11px] text-slate-400 font-mono mt-0.5">ID: ${fir.id}</p>
           </div>
           <div class="flex gap-2">
             <a href="/api/v1/fir/${fir.id}/pdf" target="_blank"
-              class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
-              ⬇ Download PDF
+              class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold transition">
+              ⬇ PDF
             </a>
             <button onclick="confirmFir('${fir.id}', this)"
-              class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+              class="px-4 py-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-xs font-semibold transition shadow-md shadow-emerald-500/20">
               ✓ Confirm Draft
             </button>
           </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-          <div><span class="text-slate-400 block">Complainant</span><span class="font-semibold">${fir.complainant_name || "Not provided"}</span></div>
-          <div><span class="text-slate-400 block">Date</span><span class="font-semibold">${fir.incident_date || "Not provided"}</span></div>
-          <div><span class="text-slate-400 block">Time</span><span class="font-semibold">${fir.incident_time || "Not provided"}</span></div>
-          <div class="col-span-2 sm:col-span-3"><span class="text-slate-400 block">Location</span><span class="font-semibold">${fir.incident_location || "Not provided"}</span></div>
+          <div class="spatial-panel rounded-xl p-3"><span class="text-slate-400 block text-[11px]">Complainant</span><span class="font-semibold text-white">${fir.complainant_name || "Not provided"}</span></div>
+          <div class="spatial-panel rounded-xl p-3"><span class="text-slate-400 block text-[11px]">Date</span><span class="font-semibold text-white">${fir.incident_date || "Not provided"}</span></div>
+          <div class="spatial-panel rounded-xl p-3"><span class="text-slate-400 block text-[11px]">Time</span><span class="font-semibold text-white">${fir.incident_time || "Not provided"}</span></div>
+          <div class="col-span-2 sm:col-span-3 spatial-panel rounded-xl p-3"><span class="text-slate-400 block text-[11px]">Location</span><span class="font-semibold text-white">${fir.incident_location || "Not provided"}</span></div>
         </div>
 
         <div class="text-xs">
-          <span class="text-slate-400 block mb-1">Incident Description</span>
-          <p class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-slate-800">${fir.incident_description || "Not provided"}</p>
+          <span class="text-slate-400 block mb-1.5">Incident Description</span>
+          <p class="spatial-panel p-3.5 rounded-2xl text-slate-200 leading-relaxed">${fir.incident_description || "Not provided"}</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <p class="text-xs font-bold text-slate-700 mb-1.5">IPC Sections</p>
-            <div class="space-y-1.5">${renderSections(fir.ipc_sections, "blue")}</div>
+            <p class="text-xs font-bold text-slate-200 mb-2">IPC Sections</p>
+            <div class="space-y-2">${renderSections(fir.ipc_sections, "sky")}</div>
           </div>
           <div>
-            <p class="text-xs font-bold text-slate-700 mb-1.5">BNS 2023 Sections</p>
-            <div class="space-y-1.5">${renderSections(fir.bns_sections, "indigo")}</div>
+            <p class="text-xs font-bold text-slate-200 mb-2">BNS 2023 Sections</p>
+            <div class="space-y-2">${renderSections(fir.bns_sections, "indigo")}</div>
           </div>
         </div>
 
         ${fir.nearest_police_station ? `
-          <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs">
-            <span class="font-bold text-emerald-900">Nearest Police Station:</span> ${fir.nearest_police_station}
-            ${fir.police_station_address ? `<div class="text-emerald-700">${fir.police_station_address}</div>` : ""}
+          <div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/25 text-xs">
+            <span class="font-bold text-emerald-200">🏢 Nearest Police Station:</span> <span class="text-white">${fir.nearest_police_station}</span>
+            ${fir.police_station_address ? `<div class="text-emerald-200/80 mt-0.5">${fir.police_station_address}</div>` : ""}
           </div>` : ""}
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-          <div>AI Confidence: <span class="font-bold text-slate-800">${conf}%</span> · Language: <span class="font-semibold">${fir.language_of_complaint || "auto"}</span></div>
-          ${fir.missing_fields && fir.missing_fields.length ? `<div class="text-amber-700">Missing: ${fir.missing_fields.join(", ")}</div>` : ""}
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10 text-xs">
+          <div class="text-slate-300">AI Confidence: <span class="font-bold text-white">${conf}%</span> · Language: <span class="font-semibold text-sky-300">${fir.language_of_complaint || "auto"}</span></div>
+          ${fir.missing_fields && fir.missing_fields.length ? `<div class="text-amber-300">Missing: ${fir.missing_fields.join(", ")}</div>` : ""}
         </div>
       `;
     }
@@ -378,7 +473,7 @@
       const res = await fetch(`/api/v1/fir/${id}/confirm`, { method: "POST" });
       if (res.ok) {
         btn.textContent = "✓ Submitted";
-        btn.className = "px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-semibold cursor-default";
+        btn.className = "px-4 py-2 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-semibold cursor-default";
       } else {
         btn.disabled = false;
         btn.textContent = "✓ Confirm Draft";
@@ -430,6 +525,7 @@
       const container = document.getElementById("firs-list");
       container.innerHTML = `<p class="text-xs text-slate-400">Loading FIRs...</p>`;
       try {
+        const res = await fetch(url);
         const rawText = await res.text();
         let list;
         try {
@@ -439,29 +535,30 @@
         }
         if (!res.ok) throw new Error(list.detail || "Failed to load FIRs");
         if (!list.length) {
-          container.innerHTML = `<p class="text-xs text-slate-500">No FIRs found.</p>`;
+          container.innerHTML = `<p class="text-xs text-slate-400">No FIRs found.</p>`;
           return;
         }
         container.innerHTML = list.map(f => `
-          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div class="spatial-glass spatial-card-hover rounded-2xl p-5 flex flex-col justify-between gap-3">
             <div>
               <div class="flex justify-between items-center">
-                <span class="text-xs font-bold text-blue-700">${f.incident_type || "Complaint"}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/25 text-sky-200">${f.incident_type || "Complaint"}</span>
                 <span class="text-[11px] text-slate-400">${new Date(f.created_at).toLocaleString()}</span>
               </div>
-              <p class="text-sm font-semibold text-slate-800 mt-1">${f.complainant_name || "Anonymous"} (${f.complainant_phone || "N/A"})</p>
-              <p class="text-xs text-slate-600 mt-1 line-clamp-2">${f.incident_description || ""}</p>
+              <p class="text-sm font-semibold text-white mt-2.5">${f.complainant_name || "Anonymous"} <span class="text-slate-400 font-normal">(${f.complainant_phone || "N/A"})</span></p>
+              <p class="text-xs text-slate-300/80 mt-1 line-clamp-2">${f.incident_description || ""}</p>
             </div>
-            <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+            <div class="flex justify-between items-center pt-3 border-t border-white/10">
               <span class="text-[11px] font-mono text-slate-400">${f.id.slice(0, 8)}...</span>
-              <a href="/api/v1/fir/${f.id}/pdf" target="_blank" class="text-xs font-semibold text-blue-700 hover:underline">
-                Download PDF
+              <a href="/api/v1/fir/${f.id}/pdf" target="_blank"
+                class="text-xs font-semibold text-sky-300 hover:text-sky-200 transition">
+                ⬇ Download PDF
               </a>
             </div>
           </div>
         `).join("");
       } catch (err) {
-        container.innerHTML = `<p class="text-xs text-red-600">${err.message}</p>`;
+        container.innerHTML = `<p class="text-xs text-red-300">${err.message}</p>`;
       }
     }
 
