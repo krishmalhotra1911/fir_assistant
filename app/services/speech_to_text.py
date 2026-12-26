@@ -34,8 +34,9 @@ def _get_local_whisper():
     if _local_model is None:
         from faster_whisper import WhisperModel
 
-        logger.info("Loading local faster-whisper 'small' model (first-time download if needed)...")
-        _local_model = WhisperModel("small", device="cpu", compute_type="int8")
+        model_size = "tiny" if settings.is_production else "small"
+        logger.info("Loading local faster-whisper '%s' model...", model_size)
+        _local_model = WhisperModel(model_size, device="cpu", compute_type="int8")
     return _local_model
 
 
