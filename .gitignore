@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Local SQLite DB
+*.db
+*.sqlite3
+
+# WhatsApp QR Bridge
+whatsapp_bridge/node_modules/
+whatsapp_bridge/auth_info/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

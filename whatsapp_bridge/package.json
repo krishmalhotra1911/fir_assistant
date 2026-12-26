@@ -1,0 +1,14 @@
+{
+  "name": "fir-assistant-whatsapp-bridge",
+  "version": "1.0.0",
+  "description": "QR-scan WhatsApp bridge for FIR Assistant (no Twilio required)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.9",
+    "pino": "^9.5.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}

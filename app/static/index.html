@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIR Assistant — AI-Powered Citizen FIR Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <!-- Navbar -->
+  <header class="bg-blue-950 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🚔</span>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">FIR Assistant India</h1>
+          <p class="text-xs text-blue-200">Voice-First &amp; Multilingual AI FIR Draft System (IPC + BNS 2023)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <span id="health-badge" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-medium">
+          Checking API...
+        </span>
+        <a href="/docs" target="_blank" class="px-3 py-1.5 rounded-lg bg-blue-800 hover:bg-blue-700 transition font-medium">
+          API Docs
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1">
+    <!-- Tabs -->
+    <div class="flex gap-2 border-b border-slate-200 mb-6">
+      <button id="tab-file" onclick="switchTab('file')"
+        class="px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-700 text-blue-700">
+        File New FIR Draft
+      </button>
+      <button id="tab-list" onclick="switchTab('list')"
+        class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+        Recent FIRs Dashboard
+      </button>
+    </div>
+
+    <!-- Tab 1: File New FIR -->
+    <section id="panel-file" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Form -->
+      <div class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 p-6 h-fit">
+        <h2 class="text-base font-bold text-slate-800 mb-1">Describe the Incident</h2>
+        <p class="text-xs text-slate-500 mb-4">Write in English, Hindi, or Hinglish. Only state facts you know.</p>
+
+        <!-- Quick Samples -->
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <button type="button" onclick="fillSample('hinglish')" class="text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100">
+            Hinglish Sample
+          </button>
+          <button type="button" onclick="fillSample('en')" class="text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100">
+            English Sample
+          </button>
+          <button type="button" onclick="fillSample('cyber')" class="text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100">
+            Cyber Fraud Sample
+          </button>
+        </div>
+
+        <form id="fir-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Complaint Statement *</label>
+            <textarea id="complaint-text" rows="5" required minlength="5"
+              placeholder="e.g., Mera naam Rajesh hai. Kal raat 10:30 baje Connaught Place ke paas do ladko ne black bike pe mera phone cheen liya..."
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Phone (optional)</label>
+              <input id="complaint-phone" type="text" placeholder="+919876543210"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Language</label>
+              <select id="complaint-lang"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                <option value="">Auto-detect</option>
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+                <option value="hinglish">Hinglish</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+            <div>
+              <p class="text-xs font-semibold text-slate-700">Nearest Police Station</p>
+              <p id="geo-status" class="text-[11px] text-slate-500">Location not attached</p>
+            </div>
+            <button type="button" onclick="attachLocation()"
+              class="text-xs px-3 py-1.5 rounded-md bg-white border border-slate-300 hover:bg-slate-100 font-medium">
+              📍 Use GPS
+            </button>
+          </div>
+
+          <button id="submit-btn" type="submit"
+            class="w-full py-2.5 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm transition shadow-sm">
+            Generate Structured FIR Draft
+          </button>
+        </form>
+
+        <div id="form-error" class="hidden mt-3 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"></div>
+      </div>
+
+      <!-- Draft Preview -->
+      <div class="lg:col-span-7">
+        <div id="draft-empty" class="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-400">
+          <p class="text-3xl mb-2">📄</p>
+          <p class="text-sm font-medium text-slate-600">Your structured FIR draft will appear here</p>
+          <p class="text-xs mt-1">Includes IPC &amp; BNS 2023 section mapping, confidence score, and PDF export.</p>
+        </div>
+        <div id="draft-card" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Recent FIRs -->
+    <section id="panel-list" class="hidden space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center gap-3">
+        <input id="filter-phone" type="text" placeholder="Filter by phone (e.g. +919876543210) or leave blank for all"
+          class="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        <button onclick="loadFirs()" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">
+          Refresh List
+        </button>
+      </div>
+      <div id="firs-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-4 border-t border-slate-200 bg-white">
+    AI-generated FIR drafts are for citizen assistance. Always verify &amp; sign the formal FIR at a police station. Emergency: 100 / 112.
+  </footer>
+
+  <script>
+    let userLat = null;
+    let userLng = null;
+
+    async function checkHealth() {
+      const badge = document.getElementById("health-badge");
+      try {
+        const res = await fetch("/health/ready");
+        const data = await res.json();
+        if (data.status === "ready") {
+          badge.textContent = "API + DB Ready";
+          badge.className = "px-2.5 py-1 rounded-full bg-emerald-900/60 text-emerald-200 text-xs font-medium";
+        } else {
+          badge.textContent = "API Up (DB Offline)";
+          badge.className = "px-2.5 py-1 rounded-full bg-amber-900/60 text-amber-200 text-xs font-medium";
+        }
+      } catch {
+        badge.textContent = "API Unreachable";
+        badge.className = "px-2.5 py-1 rounded-full bg-red-900/60 text-red-200 text-xs font-medium";
+      }
+    }
+
+    function switchTab(tab) {
+      document.getElementById("panel-file").classList.toggle("hidden", tab !== "file");
+      document.getElementById("panel-list").classList.toggle("hidden", tab !== "list");
+      document.getElementById("tab-file").className = tab === "file"
+        ? "px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-700 text-blue-700"
+        : "px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800";
+      document.getElementById("tab-list").className = tab === "list"
+        ? "px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-700 text-blue-700"
+        : "px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800";
+      if (tab === "list") loadFirs();
+    }
+
+    function fillSample(type) {
+      const box = document.getElementById("complaint-text");
+      if (type === "hinglish") {
+        box.value = "Mera naam Rajesh Kumar hai. Kal raat 10:30 baje Connaught Place, New Delhi ke paas do ladko ne black Honda bike pe mera iPhone 14 cheen liya. Ek ne red shirt pehni thi. Paas ke shopkeeper ne dekha hai.";
+      } else if (type === "en") {
+        box.value = "I am Priya Sharma residing at 45 Indiranagar, Bengaluru. Today at 2:15 PM my laptop bag was stolen from my parked car near Metro Station by an unknown person on a scooter.";
+      } else {
+        box.value = "Someone called pretending to be my bank manager and tricked me into sharing an OTP, resulting in Rs 45,000 unauthorized UPI transfer from my SBI account yesterday evening.";
+      }
+    }
+
+    function attachLocation() {
+      const status = document.getElementById("geo-status");
+      if (!navigator.geolocation) {
+        status.textContent = "Geolocation not supported by browser";
+        return;
+      }
+      status.textContent = "Fetching coordinates...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLat = pos.coords.latitude;
+          userLng = pos.coords.longitude;
+          status.textContent = `Attached (${userLat.toFixed(4)}, ${userLng.toFixed(4)})`;
+        },
+        () => { status.textContent = "Permission denied"; }
+      );
+    }
+
+    function renderSections(sections, color) {
+      if (!sections || !sections.length) return `<span class="text-xs text-slate-400">None mapped</span>`;
+      return sections.map(s => `
+        <div class="p-2.5 rounded-lg bg-${color}-50 border border-${color}-200">
+          <div class="font-semibold text-xs text-${color}-900">${s.act} Section ${s.section_number} — ${s.description || ""}</div>
+          ${s.relevance ? `<div class="text-[11px] text-${color}-700 mt-0.5">${s.relevance}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function renderDraftCard(fir) {
+      document.getElementById("draft-empty").classList.add("hidden");
+      const card = document.getElementById("draft-card");
+      card.classList.remove("hidden");
+      const conf = fir.confidence_score != null ? Math.round(fir.confidence_score * 100) : 0;
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider font-bold text-blue-700">FIR Draft</span>
+            <h3 class="text-lg font-bold text-slate-900">${fir.incident_type || "General Complaint"}</h3>
+            <p class="text-xs text-slate-400 font-mono">ID: ${fir.id}</p>
+          </div>
+          <div class="flex gap-2">
+            <a href="/api/v1/fir/${fir.id}/pdf" target="_blank"
+              class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+              ⬇ Download PDF
+            </a>
+            <button onclick="confirmFir('${fir.id}', this)"
+              class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+              ✓ Confirm Draft
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+          <div><span class="text-slate-400 block">Complainant</span><span class="font-semibold">${fir.complainant_name || "Not provided"}</span></div>
+          <div><span class="text-slate-400 block">Date</span><span class="font-semibold">${fir.incident_date || "Not provided"}</span></div>
+          <div><span class="text-slate-400 block">Time</span><span class="font-semibold">${fir.incident_time || "Not provided"}</span></div>
+          <div class="col-span-2 sm:col-span-3"><span class="text-slate-400 block">Location</span><span class="font-semibold">${fir.incident_location || "Not provided"}</span></div>
+        </div>
+
+        <div class="text-xs">
+          <span class="text-slate-400 block mb-1">Incident Description</span>
+          <p class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-slate-800">${fir.incident_description || "Not provided"}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-1.5">IPC Sections</p>
+            <div class="space-y-1.5">${renderSections(fir.ipc_sections, "blue")}</div>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-1.5">BNS 2023 Sections</p>
+            <div class="space-y-1.5">${renderSections(fir.bns_sections, "indigo")}</div>
+          </div>
+        </div>
+
+        ${fir.nearest_police_station ? `
+          <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs">
+            <span class="font-bold text-emerald-900">Nearest Police Station:</span> ${fir.nearest_police_station}
+            ${fir.police_station_address ? `<div class="text-emerald-700">${fir.police_station_address}</div>` : ""}
+          </div>` : ""}
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <div>AI Confidence: <span class="font-bold text-slate-800">${conf}%</span> · Language: <span class="font-semibold">${fir.language_of_complaint || "auto"}</span></div>
+          ${fir.missing_fields && fir.missing_fields.length ? `<div class="text-amber-700">Missing: ${fir.missing_fields.join(", ")}</div>` : ""}
+        </div>
+      `;
+    }
+
+    async function confirmFir(id, btn) {
+      btn.disabled = true;
+      btn.textContent = "Confirming...";
+      const res = await fetch(`/api/v1/fir/${id}/confirm`, { method: "POST" });
+      if (res.ok) {
+        btn.textContent = "✓ Submitted";
+        btn.className = "px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-semibold cursor-default";
+      } else {
+        btn.disabled = false;
+        btn.textContent = "✓ Confirm Draft";
+      }
+    }
+
+    document.getElementById("fir-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("form-error");
+      const btn = document.getElementById("submit-btn");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Analyzing & Mapping Legal Sections...";
+
+      try {
+        const payload = {
+          text: document.getElementById("complaint-text").value,
+          phone: document.getElementById("complaint-phone").value || null,
+          language: document.getElementById("complaint-lang").value || null,
+          latitude: userLat,
+          longitude: userLng,
+        };
+        const res = await fetch("/api/v1/fir/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(`Server error (${res.status}): ${rawText || res.statusText}`);
+        }
+        if (!res.ok) throw new Error(data.detail || "Failed to generate FIR");
+        renderDraftCard(data);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Structured FIR Draft";
+      }
+    });
+
+    async function loadFirs() {
+      const phone = document.getElementById("filter-phone").value.trim();
+      const url = phone ? `/api/v1/fir?phone=${encodeURIComponent(phone)}` : "/api/v1/fir";
+      const container = document.getElementById("firs-list");
+      container.innerHTML = `<p class="text-xs text-slate-400">Loading FIRs...</p>`;
+      try {
+        const rawText = await res.text();
+        let list;
+        try {
+          list = JSON.parse(rawText);
+        } catch {
+          throw new Error(`Server error (${res.status}): ${rawText || res.statusText}`);
+        }
+        if (!res.ok) throw new Error(list.detail || "Failed to load FIRs");
+        if (!list.length) {
+          container.innerHTML = `<p class="text-xs text-slate-500">No FIRs found.</p>`;
+          return;
+        }
+        container.innerHTML = list.map(f => `
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-blue-700">${f.incident_type || "Complaint"}</span>
+                <span class="text-[11px] text-slate-400">${new Date(f.created_at).toLocaleString()}</span>
+              </div>
+              <p class="text-sm font-semibold text-slate-800 mt-1">${f.complainant_name || "Anonymous"} (${f.complainant_phone || "N/A"})</p>
+              <p class="text-xs text-slate-600 mt-1 line-clamp-2">${f.incident_description || ""}</p>
+            </div>
+            <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+              <span class="text-[11px] font-mono text-slate-400">${f.id.slice(0, 8)}...</span>
+              <a href="/api/v1/fir/${f.id}/pdf" target="_blank" class="text-xs font-semibold text-blue-700 hover:underline">
+                Download PDF
+              </a>
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = `<p class="text-xs text-red-600">${err.message}</p>`;
+      }
+    }
+
+    checkHealth();
+  </script>
+</body>
+</html>
