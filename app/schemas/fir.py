@@ -100,6 +100,8 @@ class FIRResponse(BaseModel):
     bns_sections: list[dict[str, Any]] | None
     recommended_sections_reasoning: str | None
 
+    user_latitude: float | None = None
+    user_longitude: float | None = None
     nearest_police_station: str | None
     police_station_address: str | None
     police_station_phone: str | None
