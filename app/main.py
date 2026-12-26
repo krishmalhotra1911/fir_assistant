@@ -53,15 +53,15 @@ def create_app() -> FastAPI:
     app.add_middleware(RateLimitMiddleware)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"] if not settings.is_production else [],
-        allow_methods=["GET", "POST"],
+        allow_origins=["*"],
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
         allow_headers=["*"],
     )
 
     if settings.is_production:
         app.add_middleware(
             TrustedHostMiddleware,
-            allowed_hosts=["*.yourdomain.com", "localhost"],
+            allowed_hosts=["*.onrender.com", "*.up.railway.app", "localhost", "127.0.0.1"],
         )
 
     # ── Routers ───────────────────────────────────────────────
