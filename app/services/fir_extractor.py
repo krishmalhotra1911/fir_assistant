@@ -245,25 +245,54 @@ def _local_fallback_extract(complaint_text: str) -> ExtractedFIRData:
         )
 
     phone_match = re.search(r"(\+?\d{10,13})", complaint_text)
-    time_match = re.search(r"\b(\d{1,2}(?::\d{2})?\s*(?:am|pm|baje))\b", lower)
-    date_match = re.search(
-        r"\b(\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*\d{2,4}|kal|aaj|yesterday|today)\b",
+
+    # Spoken & written time: "10:30 p.m.", "10.30 pm", "10 p.m.", "10 30 baje", "raat 10 baje"
+    time_match = re.search(
+        r"\b(\d{1,2}(?:[:.\s]\d{2})?\s*(?:a\.?m\.?|p\.?m\.?|baje))\b"
+        r"|(?:(?:raat|subah|shaam|dopahar)\s+(?:ko\s+)?\d{1,2}(?::\d{2})?(?:\s*baje)?)"
+        r"|\b(?:at\s+(\d{1,2}:\d{2}))\b",
         lower,
     )
+    extracted_time = None
+    if time_match:
+        extracted_time = (time_match.group(1) or time_match.group(2) or time_match.group(0)).strip()
+
+    # Spoken & written dates: "25th December 2026", "December 25", "25/12/2026", "kal", "yesterday"
+    months = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+    date_match = re.search(
+        rf"\b(\d{{1,2}}(?:st|nd|rd|th)?\s+{months}(?:\s*,?\s*\d{{2,4}})?|"
+        rf"{months}\s+\d{{1,2}}(?:st|nd|rd|th)?(?:\s*,?\s*\d{{2,4}})?|"
+        rf"\d{{1,2}}[/-]\d{{1,2}}[/-]\d{{2,4}}|"
+        rf"kal|aaj|parso|yesterday|today|last night)\b",
+        lower,
+    )
+    extracted_date = date_match.group(1).strip() if date_match else None
+
     name_match = re.search(
-        r"(?:mera naam|my name is|i am)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)",
+        r"(?:mera naam|my name is|i am|this is)\s+([A-Za-z]+(?:\s+[A-Za-z]+)?)",
         complaint_text,
         re.I,
     )
+
+    # Spoken & written locations (case-insensitive for Whisper output)
     loc_match = re.search(
-        r"(?:([A-Z][A-Za-z0-9\s,.-]{2,45}?)\s+ke\s+paas|(?:near|at|in)\s+([A-Z][A-Za-z0-9\s,.-]{2,45}))",
+        r"(?:([A-Za-z0-9\s,.-]{2,45}?)\s+ke\s+paas|"
+        r"(?:near|at|in|outside|location(?:\s+is)?|place(?:\s+is)?)\s+([A-Za-z0-9\s,.-]{3,50}))",
         complaint_text,
+        re.I,
     )
     extracted_location = None
     if loc_match:
         raw_loc = (loc_match.group(1) or loc_match.group(2) or "").strip(" ,.")
-        # Clean trailing verb fragments like "do ladko"
-        extracted_location = re.split(r"\b(?:by|do|two|someone|my|mera)\b", raw_loc, maxsplit=1, flags=re.I)[0].strip(" ,.")
+        # Stop before time/date/verb clauses
+        extracted_location = re.split(
+            r"\b(?:by|do|two|someone|my|mera|around|at\s+\d|on\s+\d|yesterday|today|kal|aaj|and\s+someone|where)\b",
+            raw_loc,
+            maxsplit=1,
+            flags=re.I,
+        )[0].strip(" ,.")
+        if len(extracted_location) < 3:
+            extracted_location = None
 
     lang = (
         "hinglish"
@@ -278,7 +307,7 @@ def _local_fallback_extract(complaint_text: str) -> ExtractedFIRData:
         missing.append("complainant_name")
     if not date_match:
         missing.append("incident_date")
-    if not time_match:
+    if not extracted_time:
         missing.append("incident_time")
     if not extracted_location:
         missing.append("incident_location")
@@ -287,8 +316,8 @@ def _local_fallback_extract(complaint_text: str) -> ExtractedFIRData:
         complainant_name=name_match.group(1).strip() if name_match else None,
         complainant_phone=phone_match.group(1) if phone_match else None,
         incident_type=incident_type,
-        incident_date=date_match.group(1) if date_match else None,
-        incident_time=time_match.group(1) if time_match else None,
+        incident_date=extracted_date,
+        incident_time=extracted_time,
         incident_location=extracted_location or None,
         incident_description=complaint_text.strip(),
         ipc_sections=_enrich_punishments(ipc_raw),

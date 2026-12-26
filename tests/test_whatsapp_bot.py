@@ -234,6 +234,19 @@ def test_local_fallback_detects_multi_crime_and_location():
     assert {"303", "131", "115"}.issubset(bns_nums)
     assert all(s.punishment for s in res.ipc_sections)
     assert all(s.punishment for s in res.bns_sections)
+
+
+def test_local_fallback_extracts_spoken_whisper_date_time_place():
+    from app.services.fir_extractor import _local_fallback_extract
+
+    res = _local_fallback_extract(
+        "My name is Krish Malhotra. On 25th December 2026 at 10:30 p.m. near sector 14 Sonipat someone stole my phone."
+    )
+    assert res.complainant_name == "Krish Malhotra"
+    assert res.incident_date == "25th december 2026"
+    assert res.incident_time == "10:30 p.m."
+    assert res.incident_location == "sector 14 Sonipat"
+    assert res.incident_type == "Theft"
     assert res.incident_location == "Connaught Place, New Delhi"
     assert res.incident_time == "10:30 baje"
     assert res.incident_date == "kal"
