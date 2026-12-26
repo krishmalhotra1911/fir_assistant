@@ -266,3 +266,88 @@ def test_fir_privacy_blocks_other_user():
         assert res.status_code == 403
     finally:
         app.dependency_overrides.clear()
+
+
+def test_generate_fir_from_audio_with_location():
+    extracted = ExtractedFIRData(
+        complainant_name="Amit Verma",
+        incident_type="Theft",
+        incident_description="Mera phone Connaught Place ke paas chori ho gaya",
+        ipc_sections=[
+            LegalSection(
+                section_number="379",
+                act="IPC",
+                description="Theft",
+                relevance="Phone stolen",
+                punishment="Up to 3 years imprisonment, or fine, or both",
+            )
+        ],
+        bns_sections=[
+            LegalSection(
+                section_number="303",
+                act="BNS",
+                description="Theft",
+                relevance="BNS equivalent",
+                punishment="Up to 3 years imprisonment, or fine, or both",
+            )
+        ],
+        confidence_score=0.85,
+        language_detected="hinglish",
+    )
+
+    mock_db = AsyncMock()
+    mock_db.add = MagicMock()
+
+    async def fake_flush():
+        for call in mock_db.add.call_args_list:
+            obj = call.args[0]
+            if getattr(obj, "id", None) is None:
+                obj.id = uuid.uuid4()
+            if hasattr(obj, "created_at") and obj.created_at is None:
+                now = datetime.now(timezone.utc)
+                obj.created_at = now
+                obj.updated_at = now
+
+    mock_db.flush = AsyncMock(side_effect=fake_flush)
+
+    async def override_get_db():
+        yield mock_db
+
+    token = create_access_token("+919876543210")
+    station = {
+        "name": "Connaught Place Police Station",
+        "address": "Baba Kharak Singh Marg, New Delhi",
+        "phone": "011-23341234",
+        "directions_url": "https://www.google.com/maps/dir/?api=1&destination=28.6315,77.2167",
+    }
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        with (
+            patch(
+                "app.api.endpoints.fir.fir_extractor.extract_fir_details",
+                new=AsyncMock(return_value=extracted),
+            ),
+            patch(
+                "app.api.endpoints.fir.location_svc.find_nearest_police_station",
+                new=AsyncMock(return_value=station),
+            ),
+        ):
+            with TestClient(app) as client:
+                res = client.post(
+                    "/api/v1/fir/from-audio",
+                    headers={"Authorization": f"Bearer {token}"},
+                    files={"file": ("voice.webm", b"fake-audio-bytes", "audio/webm")},
+                    data={
+                        "transcript": "Mera naam Amit Verma hai. Connaught Place ke paas mera phone chori ho gaya.",
+                        "latitude": "28.6315",
+                        "longitude": "77.2167",
+                    },
+                )
+        assert res.status_code == 201
+        data = res.json()
+        assert data["incident_type"] == "Theft"
+        assert data["nearest_police_station"] == "Connaught Place Police Station"
+        assert data["user_latitude"] == 28.6315
+    finally:
+        app.dependency_overrides.clear()

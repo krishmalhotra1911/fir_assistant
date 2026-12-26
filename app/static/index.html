@@ -285,6 +285,11 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Live Session
               </span>
             </div>
+
+            <button id="audio-file-btn" type="button" onclick="fileFirFromAudio()"
+              class="hidden w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+              🚀 File FIR from This Audio + Track Location
+            </button>
           </div>
 
           <!-- Statement / Transcript Card -->
@@ -453,11 +458,15 @@
       const s = String(Math.floor(sec % 60)).padStart(2, "0");
       return `${m}:${s}`;
     }
+    let lastAudioBlob = null;
+
     function loadAudioFile(e) {
       const file = e.target.files?.[0];
       if (!file) return;
+      lastAudioBlob = file;
       audioEl.src = URL.createObjectURL(file);
       document.getElementById("mic-status").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span> ${file.name}`;
+      document.getElementById("audio-file-btn").classList.remove("hidden");
     }
     audioEl.addEventListener("loadedmetadata", () => {
       document.getElementById("audio-duration").textContent = fmtTime(audioEl.duration);
@@ -592,33 +601,74 @@
       };
       mediaRecorder.onstop = async () => {
         const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+        lastAudioBlob = blob;
         audioEl.src = URL.createObjectURL(blob);
+        document.getElementById("audio-file-btn").classList.remove("hidden");
         status.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span> Recorded (${fmtTime(recSeconds)})`;
 
-        // Try backend Whisper transcription if box is still empty
-        const box = document.getElementById("complaint-text");
-        if (!box.value.trim() && blob.size > 0) {
-          try {
-            const fd = new FormData();
-            fd.append("file", blob, "recording.webm");
-            const res = await fetch("/api/v1/fir/transcribe", {
-              method: "POST",
-              headers: authHeaders(),
-              body: fd,
-            });
-            const data = await res.json();
-            if (data.transcribed && data.text) {
-              box.value = data.text;
-              updateKeywordHighlights();
-            } else if (data.detail) {
-              status.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Recorded — play ▶ or type below`;
-            }
-          } catch {}
+        // Auto-attach GPS if not attached yet so location is tracked with the audio
+        if (userLat === null && navigator.geolocation) {
+          attachLocation();
         }
+
+        // Automatically run end-to-end Audio -> FIR filing!
+        await fileFirFromAudio();
       };
       mediaRecorder.start();
 
-      // Also run live SpeechRecognition if browser supports it (Chrome/Edge)
+      // Auto-attach GPS as soon as recording starts
+      if (userLat === null && navigator.geolocation) {
+        attachLocation();
+      }
+
+      async function fileFirFromAudio() {
+      if (!lastAudioBlob) return;
+      const btn = document.getElementById("audio-file-btn");
+      const errBox = document.getElementById("form-error");
+      const box = document.getElementById("complaint-text");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "⏳ Transcribing Audio & Filing FIR...";
+
+      try {
+        const fd = new FormData();
+        fd.append("file", lastAudioBlob, lastAudioBlob.name || "recording.webm");
+        fd.append("transcript", box.value.trim());
+        if (userLat !== null) fd.append("latitude", String(userLat));
+        if (userLng !== null) fd.append("longitude", String(userLng));
+        const lang = document.getElementById("complaint-lang").value;
+        if (lang) fd.append("language", lang);
+
+        const res = await fetch("/api/v1/fir/from-audio", {
+          method: "POST",
+          headers: authHeaders(),
+          body: fd,
+        });
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(`Server error (${res.status}): ${rawText || res.statusText}`);
+        }
+        if (res.status === 401) { logout(); return; }
+        if (!res.ok) throw new Error(data.detail || "Audio FIR filing failed");
+
+        if (data.incident_description && !box.value.trim()) {
+          box.value = data.incident_description;
+          updateKeywordHighlights();
+        }
+        renderDraftCard(data);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 File FIR from This Audio + Track Location";
+      }
+    }
+
+    // Also run live SpeechRecognition if browser supports it (Chrome/Edge)
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRec) {
         try {
