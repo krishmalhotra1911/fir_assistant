@@ -39,12 +39,39 @@ def _get_local_whisper():
     return _local_model
 
 
+def _decode_audio_to_16k_mono(file_path: str):
+    """Decode any audio container (.webm/.ogg/.mp3/.wav) to 16kHz mono float32 numpy array via PyAV."""
+    import av
+    import numpy as np
+
+    resampler = av.AudioResampler(format="flt", layout="mono", rate=16000)
+    chunks: list[np.ndarray] = []
+    with av.open(file_path) as container:
+        stream = next((s for s in container.streams if s.type == "audio"), None)
+        if stream is None:
+            return np.zeros(0, dtype=np.float32)
+        for frame in container.decode(stream):
+            for resampled in resampler.resample(frame):
+                arr = resampled.to_ndarray()
+                chunks.append(arr.reshape(-1))
+        for resampled in resampler.resample(None):
+            arr = resampled.to_ndarray()
+            chunks.append(arr.reshape(-1))
+
+    if not chunks:
+        return np.zeros(0, dtype=np.float32)
+    return np.concatenate(chunks).astype(np.float32)
+
+
 def _transcribe_local_sync(file_path: str, hint_language: str | None = None) -> tuple[str, str]:
     model = _get_local_whisper()
+    audio_np = _decode_audio_to_16k_mono(file_path)
+    if audio_np.size == 0:
+        return "", "unknown"
     kwargs: dict = {"beam_size": 3}
     if hint_language and hint_language in ("en", "hi"):
         kwargs["language"] = hint_language
-    segments, info = model.transcribe(file_path, **kwargs)
+    segments, info = model.transcribe(audio_np, **kwargs)
     text = " ".join(seg.text.strip() for seg in segments).strip()
     return text, getattr(info, "language", "unknown") or "unknown"
 
