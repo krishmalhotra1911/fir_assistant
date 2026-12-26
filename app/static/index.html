@@ -3,329 +3,382 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FIR Assistant — Spatial AI Citizen Portal</title>
+  <title>FIR Assistant India — Citizen Legal Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      color-scheme: dark;
-    }
     body {
-      background: #050814;
-      background-image:
-        radial-gradient(at 12% 18%, rgba(56, 189, 248, 0.16) 0px, transparent 50%),
-        radial-gradient(at 88% 12%, rgba(99, 102, 241, 0.18) 0px, transparent 48%),
-        radial-gradient(at 50% 92%, rgba(16, 185, 129, 0.12) 0px, transparent 52%);
-      background-attachment: fixed;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      background-color: #f4f6f9;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     }
-    .spatial-glass {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.03));
-      backdrop-filter: blur(26px) saturate(160%);
-      -webkit-backdrop-filter: blur(26px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow:
-        0 24px 60px -15px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
-    }
-    .spatial-panel {
-      background: rgba(15, 23, 42, 0.52);
-      backdrop-filter: blur(20px) saturate(150%);
-      -webkit-backdrop-filter: blur(20px) saturate(150%);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
-    }
-    .spatial-input {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #f8fafc;
-      transition: all 0.2s ease;
-    }
-    .spatial-input:focus {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(56, 189, 248, 0.6);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
-    }
-    .spatial-pill-active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(99, 102, 241, 0.28));
-      border: 1px solid rgba(125, 211, 252, 0.45);
-      color: #ffffff;
-      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    }
-    .spatial-pill-idle {
-      border: 1px solid transparent;
-      color: rgba(226, 232, 240, 0.65);
-    }
-    .spatial-pill-idle:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: #ffffff;
-    }
-    .spatial-card-hover {
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
-    }
-    .spatial-card-hover:hover {
-      transform: translateY(-2px);
-      border-color: rgba(125, 211, 252, 0.35);
-      box-shadow: 0 28px 65px -15px rgba(14, 165, 233, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    }
-    @keyframes floatOrb {
-      0%, 100% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(18px, -14px) scale(1.06); }
-    }
-    .ambient-orb { animation: floatOrb 14s ease-in-out infinite; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 999px; }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen flex flex-col selection:bg-sky-500/30 relative overflow-x-hidden">
-  <!-- Ambient Spatial Depth Orbs -->
-  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
-    <div class="ambient-orb absolute -top-24 -left-24 w-96 h-96 rounded-full bg-sky-500/15 blur-[110px]"></div>
-    <div class="ambient-orb absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-indigo-500/15 blur-[120px]" style="animation-delay: -5s;"></div>
-    <div class="ambient-orb absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-emerald-500/10 blur-[120px]" style="animation-delay: -9s;"></div>
-  </div>
-  <!-- Floating Spatial Header -->
-  <header class="sticky top-0 z-30 pt-4 px-4">
-    <div class="max-w-6xl mx-auto spatial-glass rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400/30 to-indigo-500/30 border border-white/20 flex items-center justify-center text-xl shadow-inner">
-          🚔
+<body class="min-h-screen flex flex-col">
+  <!-- Official Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-blue-700 flex items-center justify-center font-bold text-sm tracking-tight">
+          FIR
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">FIR Assistant India</h1>
-          <p class="text-[11px] text-slate-300/80">Spatial AI Legal Portal · Hindi / Hinglish / English · IPC &amp; BNS 2023</p>
+          <h1 class="text-base font-semibold tracking-tight text-white">FIR Assistant India</h1>
+          <p class="text-[11px] text-slate-400">Citizen Complaint &amp; Legal Section Portal · IPC &amp; BNS 2023</p>
         </div>
       </div>
 
-      <!-- Spatial Floating Dock Tabs -->
-      <nav class="flex items-center gap-1.5 bg-black/25 p-1 rounded-full border border-white/10">
+      <!-- Navigation (visible when logged in) -->
+      <nav id="main-nav" class="hidden flex items-center gap-1 bg-slate-800 p-1 rounded-lg">
         <button id="tab-file" onclick="switchTab('file')"
-          class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition spatial-pill-active">
-          📄 File FIR
+          class="px-3.5 py-1.5 rounded-md text-xs font-medium bg-white text-slate-900 shadow-sm">
+          File FIR Draft
         </button>
         <button id="tab-chat" onclick="switchTab('chat')"
-          class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition spatial-pill-idle">
-          💬 WhatsApp Bot
+          class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white">
+          Chat Assistant
         </button>
         <button id="tab-list" onclick="switchTab('list')"
-          class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition spatial-pill-idle">
-          📋 Dashboard
+          class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white">
+          My FIRs
         </button>
       </nav>
 
       <div class="flex items-center gap-2.5 text-xs">
-        <span id="health-badge" class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-slate-300 font-medium flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-slate-400 animate-pulse"></span> Checking API
-        </span>
-        <a href="/docs" target="_blank"
-          class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition font-medium">
-          API Docs ↗
+        <span id="user-badge" class="hidden px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 font-medium border border-slate-700"></span>
+        <button id="logout-btn" onclick="logout()" class="hidden px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium">
+          Sign Out
+        </button>
+        <a href="/docs" target="_blank" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium">
+          API Docs
         </a>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="max-w-6xl w-full mx-auto px-4 py-7 flex-1">
-    <!-- Tab 1: File New FIR -->
-    <section id="panel-file" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Input Glass Card -->
-      <div class="lg:col-span-5 spatial-glass rounded-3xl p-6 space-y-5">
-        <div>
-          <span class="text-[10px] uppercase tracking-widest text-sky-300 font-semibold">Voice &amp; Text Intake</span>
-          <h2 class="text-lg font-bold text-white mt-0.5">Describe the Incident</h2>
-          <p class="text-xs text-slate-300/75 mt-0.5">Write naturally in English, Hindi, or Hinglish. Only state facts you know.</p>
+  <!-- Main -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1">
+    <!-- LOGIN VIEW -->
+    <section id="login-view" class="max-w-md mx-auto mt-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-7 space-y-5">
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-lg font-bold text-slate-900">Sign in to Citizen Portal</h2>
+          <p class="text-xs text-slate-500 mt-1">Verify your mobile number with a one-time password. Your FIR drafts remain private to your number.</p>
         </div>
 
-        <!-- Quick Samples -->
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="fillSample('hinglish')"
-            class="text-xs px-3 py-1.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-sky-200 transition">
-            ✨ Hinglish Theft
-          </button>
-          <button type="button" onclick="fillSample('en')"
-            class="text-xs px-3 py-1.5 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/25 text-indigo-200 transition">
-            ✨ English Theft
-          </button>
-          <button type="button" onclick="fillSample('cyber')"
-            class="text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/25 text-emerald-200 transition">
-            ✨ Cyber Fraud
-          </button>
-        </div>
-
-        <form id="fir-form" class="space-y-4">
+        <!-- Step 1: Phone -->
+        <form id="otp-request-form" class="space-y-4">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Complaint Statement *</label>
-            <textarea id="complaint-text" rows="5" required minlength="5"
-              placeholder="e.g., Mera naam Rajesh hai. Kal raat 10:30 baje Connaught Place ke paas do ladko ne black bike pe mera phone cheen liya..."
-              class="w-full rounded-2xl spatial-input px-4 py-3 text-sm outline-none placeholder:text-slate-500"></textarea>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Mobile Number</label>
+            <input id="login-phone" type="tel" required minlength="10" placeholder="e.g. 9876543210 or +919876543210"
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" />
           </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Phone (optional)</label>
-              <input id="complaint-phone" type="text" placeholder="+919876543210"
-                class="w-full rounded-xl spatial-input px-3.5 py-2.5 text-sm outline-none placeholder:text-slate-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Language</label>
-              <select id="complaint-lang"
-                class="w-full rounded-xl spatial-input px-3.5 py-2.5 text-sm outline-none">
-                <option value="" class="bg-slate-900">Auto-detect</option>
-                <option value="en" class="bg-slate-900">English</option>
-                <option value="hi" class="bg-slate-900">Hindi</option>
-                <option value="hinglish" class="bg-slate-900">Hinglish</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between spatial-panel rounded-2xl px-4 py-3">
-            <div>
-              <p class="text-xs font-semibold text-white">Nearest Police Station</p>
-              <p id="geo-status" class="text-[11px] text-slate-400">GPS location not attached</p>
-            </div>
-            <button type="button" onclick="attachLocation()"
-              class="text-xs px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white font-medium transition">
-              📍 Use GPS
-            </button>
-          </div>
-
-          <button id="submit-btn" type="submit"
-            class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold text-sm transition shadow-lg shadow-sky-500/25">
-            Generate Structured FIR Draft
+          <button id="send-otp-btn" type="submit"
+            class="w-full py-2.5 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold transition">
+            Send OTP
           </button>
         </form>
 
-        <div id="form-error" class="hidden p-3.5 rounded-2xl bg-red-500/15 border border-red-400/30 text-xs text-red-200"></div>
-      </div>
-
-      <!-- Draft Preview Glass Card -->
-      <div class="lg:col-span-7">
-        <div id="draft-empty" class="spatial-glass rounded-3xl p-12 text-center">
-          <div class="w-16 h-16 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-3xl mb-4">
-            📄
-          </div>
-          <p class="text-base font-semibold text-white">Structured FIR Draft Canvas</p>
-          <p class="text-xs text-slate-300/75 mt-1.5 max-w-md mx-auto">
-            Submit a complaint on the left to generate IPC &amp; BNS 2023 legal mappings, nearest police station directions, and an official printable PDF.
-          </p>
-        </div>
-        <div id="draft-card" class="hidden spatial-glass rounded-3xl p-6 space-y-5"></div>
-      </div>
-    </section>
-
-    <!-- Tab 2: Spatial WhatsApp Bot Simulator -->
-    <section id="panel-chat" class="hidden max-w-3xl mx-auto">
-      <div class="spatial-glass rounded-3xl overflow-hidden flex flex-col h-[620px]">
-        <!-- Chat Header -->
-        <div class="bg-gradient-to-r from-emerald-900/70 to-teal-900/60 border-b border-white/10 px-5 py-3.5 flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-emerald-500/25 border border-emerald-400/30 flex items-center justify-center text-xl">
-              🚔
-            </div>
-            <div>
-              <p class="text-sm font-bold text-white">FIR Assistant WhatsApp Bot</p>
-              <p class="text-[11px] text-emerald-200/80 flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                Live Multi-Turn AI · Hindi / Hinglish / English
-              </p>
-            </div>
+        <!-- Step 2: Verify OTP -->
+        <form id="otp-verify-form" class="hidden space-y-4 pt-2 border-t border-slate-100">
+          <div id="otp-info" class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-900"></div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Enter 6-Digit OTP</label>
+            <input id="login-otp" type="text" required minlength="6" maxlength="6" placeholder="123456"
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tracking-widest font-mono text-slate-900 focus:ring-2 focus:ring-blue-600 outline-none" />
           </div>
           <div class="flex gap-2">
-            <button onclick="sendChatMessage('RESTART')"
-              class="text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition">
-              🔄 New FIR
+            <button type="submit"
+              class="flex-1 py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+              Verify &amp; Sign In
             </button>
-            <button onclick="sendChatLocation()"
-              class="text-xs px-3 py-1.5 rounded-full bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/30 text-emerald-100 transition">
-              📍 Share GPS
+            <button type="button" onclick="resetLoginForm()"
+              class="px-3.5 py-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              Change
             </button>
           </div>
-        </div>
-
-        <!-- Messages -->
-        <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-3 bg-slate-950/40">
-          <div class="spatial-panel rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%] text-xs text-slate-100 leading-relaxed">
-            Namaste! Main aapka <b class="text-sky-300">FIR Assistant Bot</b> hoon. Neeche <b>Hi</b> tap karein ya seedha apni complaint likhein.
-          </div>
-        </div>
-
-        <!-- Quick Replies -->
-        <div class="bg-black/25 px-4 py-2.5 border-t border-white/10 flex flex-wrap gap-2">
-          <button onclick="sendChatMessage('Hi')" class="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition">Hi</button>
-          <button onclick="sendChatMessage('Mera naam Rajesh Kumar hai. Kal raat 10:30 baje Connaught Place, New Delhi ke paas mera phone cheen liya.')"
-            class="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition">Sample Theft</button>
-          <button onclick="sendChatMessage('meromaara bhi h')"
-            class="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition">+ Assault Clue</button>
-          <button onclick="sendChatMessage('CONFIRM')"
-            class="text-xs px-3 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 transition">✅ Confirm FIR</button>
-          <button onclick="sendChatMessage('ONLINE')"
-            class="text-xs px-3 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 transition">🌐 Online Guide</button>
-        </div>
-
-        <!-- Input Bar -->
-        <form id="chat-form" class="p-3.5 bg-black/30 border-t border-white/10 flex gap-2.5">
-          <input id="chat-input" type="text" placeholder="Type a message (Hindi / Hinglish / English)..."
-            class="flex-1 rounded-full spatial-input px-4 py-2.5 text-sm outline-none placeholder:text-slate-500" />
-          <button type="submit"
-            class="px-5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-sm font-semibold transition shadow-lg shadow-emerald-500/20">
-            Send
-          </button>
         </form>
+
+        <div id="login-error" class="hidden p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"></div>
       </div>
     </section>
 
-    <!-- Tab 3: Recent FIRs -->
-    <section id="panel-list" class="hidden space-y-5">
-      <div class="spatial-glass rounded-2xl p-4 flex flex-wrap items-center gap-3">
-        <input id="filter-phone" type="text" placeholder="Filter by phone (e.g. +919876543210) or leave blank for all"
-          class="flex-1 min-w-[220px] rounded-xl spatial-input px-4 py-2.5 text-sm outline-none placeholder:text-slate-500" />
-        <button onclick="loadFirs()"
-          class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-sm font-semibold transition">
-          Refresh List
-        </button>
-      </div>
-      <div id="firs-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
+    <!-- AUTHENTICATED APP VIEW -->
+    <div id="app-view" class="hidden">
+      <!-- Tab 1: File New FIR -->
+      <section id="panel-file" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Form -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Incident Statement</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Write in English, Hindi, or Hinglish. State only factual details.</p>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="fillSample('hinglish')"
+              class="text-xs px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">
+              Hinglish Theft
+            </button>
+            <button type="button" onclick="fillSample('en')"
+              class="text-xs px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">
+              English Theft
+            </button>
+            <button type="button" onclick="fillSample('cyber')"
+              class="text-xs px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">
+              Cyber Fraud
+            </button>
+          </div>
+
+          <form id="fir-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Complaint Details *</label>
+              <textarea id="complaint-text" rows="5" required minlength="5"
+                placeholder="e.g., Mera naam Rajesh hai. Kal raat 10:30 baje Connaught Place ke paas do ladko ne black bike pe mera phone cheen liya..."
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Phone</label>
+                <input id="complaint-phone" type="text" readonly
+                  class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Language</label>
+                <select id="complaint-lang"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-600 outline-none">
+                  <option value="">Auto-detect</option>
+                  <option value="en">English</option>
+                  <option value="hi">Hindi</option>
+                  <option value="hinglish">Hinglish</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5">
+              <div>
+                <p class="text-xs font-semibold text-slate-800">Nearest Police Station</p>
+                <p id="geo-status" class="text-[11px] text-slate-500">Location not attached</p>
+              </div>
+              <button type="button" onclick="attachLocation()"
+                class="text-xs px-3 py-1.5 rounded-md bg-white border border-slate-300 hover:bg-slate-100 font-medium text-slate-700">
+                Attach GPS
+              </button>
+            </div>
+
+            <button id="submit-btn" type="submit"
+              class="w-full py-2.5 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm transition">
+              Generate FIR Draft
+            </button>
+          </form>
+
+          <div id="form-error" class="hidden p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"></div>
+        </div>
+
+        <!-- Draft Sheet -->
+        <div class="lg:col-span-7">
+          <div id="draft-empty" class="bg-white rounded-xl border border-slate-200 p-12 text-center">
+            <p class="text-sm font-semibold text-slate-700">No FIR Draft Generated Yet</p>
+            <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+              Submit your statement on the left to generate a structured FIR draft with IPC &amp; BNS 2023 sections, possible punishments, nearest police station directions, and PDF download.
+            </p>
+          </div>
+          <div id="draft-card" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-5"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Chat Assistant -->
+      <section id="panel-chat" class="hidden max-w-3xl mx-auto">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[580px]">
+          <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold">FIR Assistant Chat</p>
+              <p class="text-[11px] text-slate-400">Multi-turn Hindi / Hinglish / English · Private to your number</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="sendChatMessage('RESTART')" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">
+                New FIR
+              </button>
+              <button onclick="sendChatLocation()" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">
+                Share GPS
+              </button>
+            </div>
+          </div>
+
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-100">
+            <div class="bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 max-w-[85%] text-xs text-slate-800">
+              Namaste! Type <b>Hi</b> to start or describe your complaint directly.
+            </div>
+          </div>
+
+          <div class="bg-slate-50 px-3 py-2 border-t border-slate-200 flex flex-wrap gap-1.5">
+            <button onclick="sendChatMessage('Hi')" class="text-xs px-2.5 py-1 rounded bg-white border border-slate-300 hover:bg-slate-100">Hi</button>
+            <button onclick="sendChatMessage('Mera naam Rajesh Kumar hai. Kal raat 10:30 baje Connaught Place, New Delhi ke paas mera phone cheen liya.')"
+              class="text-xs px-2.5 py-1 rounded bg-white border border-slate-300 hover:bg-slate-100">Sample Theft</button>
+            <button onclick="sendChatMessage('meromaara bhi h')"
+              class="text-xs px-2.5 py-1 rounded bg-white border border-slate-300 hover:bg-slate-100">+ Assault Clue</button>
+            <button onclick="sendChatMessage('CONFIRM')"
+              class="text-xs px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100">Confirm FIR</button>
+            <button onclick="sendChatMessage('ONLINE')"
+              class="text-xs px-2.5 py-1 rounded bg-blue-50 text-blue-800 border border-blue-300 hover:bg-blue-100">Online Guide</button>
+          </div>
+
+          <form id="chat-form" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+            <input id="chat-input" type="text" placeholder="Type a message..."
+              class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">
+              Send
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Tab 3: My FIRs -->
+      <section id="panel-list" class="hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Your Saved FIR Drafts</h2>
+            <p class="text-xs text-slate-500">Only FIRs linked to your verified mobile number are shown here.</p>
+          </div>
+          <button onclick="loadFirs()" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+            Refresh
+          </button>
+        </div>
+        <div id="firs-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+    </div>
   </main>
 
-  <footer class="text-center text-[11px] text-slate-400/80 py-4 border-t border-white/10 bg-black/20 backdrop-blur-md">
-    AI-generated FIR drafts are for citizen assistance. Always verify &amp; sign the formal FIR at a police station. Emergency: <span class="text-white font-semibold">100 / 112</span> · Cyber Helpline: <span class="text-white font-semibold">1930</span>
+  <footer class="text-center text-xs text-slate-500 py-4 border-t border-slate-200 bg-white">
+    Drafts are for citizen convenience. Verify and sign the formal FIR at a police station. Emergency: <span class="font-semibold text-slate-700">100 / 112</span> · Cyber Helpline: <span class="font-semibold text-slate-700">1930</span>
   </footer>
 
   <script>
+    let authToken = localStorage.getItem("fir_auth_token") || null;
+    let currentUserPhone = localStorage.getItem("fir_user_phone") || null;
     let userLat = null;
     let userLng = null;
 
-    async function checkHealth() {
-      const badge = document.getElementById("health-badge");
-      try {
-        const res = await fetch("/health/ready");
-        const data = await res.json();
-        if (data.status === "ready") {
-          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span> API + DB Ready`;
-          badge.className = "px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 font-medium flex items-center gap-1.5";
-        } else {
-          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> API Up (DB Offline)`;
-          badge.className = "px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 font-medium flex items-center gap-1.5";
-        }
-      } catch {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> API Offline`;
-        badge.className = "px-3 py-1.5 rounded-full bg-red-500/15 border border-red-400/30 text-red-200 font-medium flex items-center gap-1.5";
+    function authHeaders(extra = {}) {
+      const headers = { ...extra };
+      if (authToken) headers["Authorization"] = `Bearer ${authToken}`;
+      return headers;
+    }
+
+    function showAuthState() {
+      const loggedIn = Boolean(authToken && currentUserPhone);
+      document.getElementById("login-view").classList.toggle("hidden", loggedIn);
+      document.getElementById("app-view").classList.toggle("hidden", !loggedIn);
+      document.getElementById("main-nav").classList.toggle("hidden", !loggedIn);
+      document.getElementById("user-badge").classList.toggle("hidden", !loggedIn);
+      document.getElementById("logout-btn").classList.toggle("hidden", !loggedIn);
+      if (loggedIn) {
+        document.getElementById("user-badge").textContent = currentUserPhone;
+        document.getElementById("complaint-phone").value = currentUserPhone;
       }
     }
+
+    function logout() {
+      authToken = null;
+      currentUserPhone = null;
+      localStorage.removeItem("fir_auth_token");
+      localStorage.removeItem("fir_user_phone");
+      resetLoginForm();
+      showAuthState();
+    }
+
+    function resetLoginForm() {
+      document.getElementById("otp-verify-form").classList.add("hidden");
+      document.getElementById("otp-request-form").classList.remove("hidden");
+      document.getElementById("login-error").classList.add("hidden");
+      document.getElementById("login-otp").value = "";
+    }
+
+    document.getElementById("otp-request-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("login-error");
+      const btn = document.getElementById("send-otp-btn");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Sending OTP...";
+      try {
+        const phone = document.getElementById("login-phone").value.trim();
+        const res = await fetch("/api/v1/auth/request-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not send OTP");
+        document.getElementById("login-phone").value = data.phone;
+        const info = document.getElementById("otp-info");
+        info.innerHTML = data.delivered_via === "whatsapp"
+          ? `OTP sent via WhatsApp to <b>${data.phone}</b>.`
+          : `Demo OTP for <b>${data.phone}</b>: <b class="font-mono">${data.demo_otp}</b>`;
+        if (data.demo_otp && data.delivered_via === "whatsapp") {
+          info.innerHTML += ` (Test OTP: <b class="font-mono">${data.demo_otp}</b>)`;
+        }
+        document.getElementById("otp-request-form").classList.add("hidden");
+        document.getElementById("otp-verify-form").classList.remove("hidden");
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send OTP";
+      }
+    });
+
+    document.getElementById("otp-verify-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("login-error");
+      errBox.classList.add("hidden");
+      try {
+        const phone = document.getElementById("login-phone").value.trim();
+        const otp = document.getElementById("login-otp").value.trim();
+        const res = await fetch("/api/v1/auth/verify-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, otp }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "OTP verification failed");
+        authToken = data.access_token;
+        currentUserPhone = data.phone;
+        localStorage.setItem("fir_auth_token", authToken);
+        localStorage.setItem("fir_user_phone", currentUserPhone);
+        showAuthState();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      }
+    });
 
     function switchTab(tab) {
       ["file", "chat", "list"].forEach((t) => {
         document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
         document.getElementById(`tab-${t}`).className = t === tab
-          ? "px-3.5 py-1.5 rounded-full text-xs font-semibold transition spatial-pill-active"
-          : "px-3.5 py-1.5 rounded-full text-xs font-semibold transition spatial-pill-idle";
+          ? "px-3.5 py-1.5 rounded-md text-xs font-medium bg-white text-slate-900 shadow-sm"
+          : "px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white";
       });
       if (tab === "list") loadFirs();
     }
 
-    const simPhone = "+919999000001";
+    async function downloadPdf(firId) {
+      const res = await fetch(`/api/v1/fir/${firId}/pdf`, { headers: authHeaders() });
+      if (!res.ok) {
+        alert("Unable to download PDF. Please ensure you are signed in.");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `FIR_${firId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
 
     function appendChatBubble(text, isUser) {
       const box = document.getElementById("chat-messages");
@@ -333,16 +386,12 @@
       wrap.className = isUser ? "flex justify-end" : "flex justify-start";
       const bubble = document.createElement("div");
       bubble.className = isUser
-        ? "bg-gradient-to-br from-emerald-500/35 to-teal-600/35 border border-emerald-400/30 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 shadow-md max-w-[85%] text-xs whitespace-pre-wrap leading-relaxed"
-        : "spatial-panel text-slate-100 rounded-2xl rounded-tl-sm px-4 py-2.5 shadow-md max-w-[85%] text-xs whitespace-pre-wrap leading-relaxed";
-      // Safely escape HTML and turn URLs into clickable links
-      const escaped = text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+        ? "bg-blue-700 text-white rounded-lg px-3.5 py-2.5 max-w-[85%] text-xs whitespace-pre-wrap leading-relaxed"
+        : "bg-white border border-slate-200 text-slate-800 rounded-lg px-3.5 py-2.5 max-w-[85%] text-xs whitespace-pre-wrap leading-relaxed";
+      const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       bubble.innerHTML = escaped.replace(
         /(https?:\/\/[^\s<]+)/g,
-        '<a href="$1" target="_blank" rel="noopener" class="text-sky-300 underline hover:text-sky-200 break-all">$1</a>'
+        '<a href="$1" target="_blank" rel="noopener" class="underline font-medium text-blue-600 break-all">$1</a>'
       );
       wrap.appendChild(bubble);
       box.appendChild(wrap);
@@ -351,12 +400,17 @@
 
     async function sendChatMessage(text, lat = null, lng = null) {
       if (!text && lat === null) return;
-      appendChatBubble(text || `📍 Shared GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})`, true);
+      appendChatBubble(text || `Shared GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})`, true);
       try {
         const res = await fetch("/webhook/chat", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone: simPhone, body: text || "", latitude: lat, longitude: lng }),
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({
+            phone: currentUserPhone || "+919999000001",
+            body: text || "",
+            latitude: lat,
+            longitude: lng,
+          }),
         });
         const data = await res.json();
         (data.replies || []).forEach((r) => appendChatBubble(r, false));
@@ -413,16 +467,13 @@
       );
     }
 
-    function renderSections(sections, palette) {
+    function renderSections(sections) {
       if (!sections || !sections.length) return `<span class="text-xs text-slate-400">None mapped</span>`;
-      const cls = palette === "sky"
-        ? "bg-sky-500/15 border-sky-400/25 text-sky-200"
-        : "bg-indigo-500/15 border-indigo-400/25 text-indigo-200";
       return sections.map(s => `
-        <div class="p-3 rounded-xl border ${cls}">
-          <div class="font-semibold text-xs text-white">${s.act} Section ${s.section_number} — ${s.description || ""}</div>
-          ${s.relevance ? `<div class="text-[11px] opacity-80 mt-0.5">${s.relevance}</div>` : ""}
-          ${s.punishment ? `<div class="text-[11px] text-amber-200/95 bg-amber-500/10 border border-amber-400/20 rounded-lg px-2.5 py-1 mt-1.5">⚖️ <b>Possible Punishment:</b> ${s.punishment}</div>` : ""}
+        <div class="p-3 rounded-lg border border-slate-200 bg-slate-50">
+          <div class="font-semibold text-xs text-slate-900">${s.act} Section ${s.section_number} — ${s.description || ""}</div>
+          ${s.relevance ? `<div class="text-[11px] text-slate-600 mt-0.5">${s.relevance}</div>` : ""}
+          ${s.punishment ? `<div class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-2 py-1 mt-1.5"><b>Possible Punishment:</b> ${s.punishment}</div>` : ""}
         </div>
       `).join("");
     }
@@ -442,77 +493,66 @@
             : null);
 
       card.innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
           <div>
-            <span class="text-[10px] uppercase tracking-widest font-bold text-sky-300">Structured FIR Draft</span>
-            <h3 class="text-xl font-bold text-white mt-0.5">${fir.incident_type || "General Complaint"}</h3>
-            <p class="text-[11px] text-slate-400 font-mono mt-0.5">ID: ${fir.id}</p>
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-blue-700">FIR Draft</span>
+            <h3 class="text-lg font-bold text-slate-900 mt-0.5">${fir.incident_type || "General Complaint"}</h3>
+            <p class="text-[11px] text-slate-400 font-mono">ID: ${fir.id}</p>
           </div>
           <div class="flex gap-2">
-            <a href="/api/v1/fir/${fir.id}/pdf" target="_blank"
-              class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold transition">
-              ⬇ PDF
-            </a>
+            <button onclick="downloadPdf('${fir.id}')"
+              class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+              Download PDF
+            </button>
             <button onclick="confirmFir('${fir.id}', this)"
-              class="px-4 py-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-xs font-semibold transition shadow-md shadow-emerald-500/20">
-              ✓ Confirm Draft
+              class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
+              Confirm Draft
             </button>
           </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-          <div class="spatial-panel rounded-xl p-3"><span class="text-slate-400 block text-[11px]">Complainant</span><span class="font-semibold text-white">${fir.complainant_name || "Not provided"}</span></div>
-          <div class="spatial-panel rounded-xl p-3"><span class="text-slate-400 block text-[11px]">Date</span><span class="font-semibold text-white">${fir.incident_date || "Not provided"}</span></div>
-          <div class="spatial-panel rounded-xl p-3"><span class="text-slate-400 block text-[11px]">Time</span><span class="font-semibold text-white">${fir.incident_time || "Not provided"}</span></div>
-          <div class="col-span-2 sm:col-span-3 spatial-panel rounded-xl p-3"><span class="text-slate-400 block text-[11px]">Location</span><span class="font-semibold text-white">${fir.incident_location || "Not provided"}</span></div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5"><span class="text-slate-500 block text-[11px]">Complainant</span><span class="font-semibold text-slate-900">${fir.complainant_name || "Not provided"}</span></div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5"><span class="text-slate-500 block text-[11px]">Date</span><span class="font-semibold text-slate-900">${fir.incident_date || "Not provided"}</span></div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5"><span class="text-slate-500 block text-[11px]">Time</span><span class="font-semibold text-slate-900">${fir.incident_time || "Not provided"}</span></div>
+          <div class="col-span-2 sm:col-span-3 bg-slate-50 border border-slate-200 rounded-lg p-2.5"><span class="text-slate-500 block text-[11px]">Location</span><span class="font-semibold text-slate-900">${fir.incident_location || "Not provided"}</span></div>
         </div>
 
         <div class="text-xs">
-          <span class="text-slate-400 block mb-1.5">Incident Description</span>
-          <p class="spatial-panel p-3.5 rounded-2xl text-slate-200 leading-relaxed">${fir.incident_description || "Not provided"}</p>
+          <span class="text-slate-500 block mb-1 font-medium">Incident Description</span>
+          <p class="bg-slate-50 border border-slate-200 p-3 rounded-lg text-slate-800 leading-relaxed">${fir.incident_description || "Not provided"}</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <p class="text-xs font-bold text-slate-200 mb-2">IPC Sections &amp; Punishments</p>
-            <div class="space-y-2">${renderSections(fir.ipc_sections, "sky")}</div>
+            <p class="text-xs font-bold text-slate-800 mb-1.5">IPC Sections &amp; Punishments</p>
+            <div class="space-y-2">${renderSections(fir.ipc_sections)}</div>
           </div>
           <div>
-            <p class="text-xs font-bold text-slate-200 mb-2">BNS 2023 Sections &amp; Punishments</p>
-            <div class="space-y-2">${renderSections(fir.bns_sections, "indigo")}</div>
+            <p class="text-xs font-bold text-slate-800 mb-1.5">BNS 2023 Sections &amp; Punishments</p>
+            <div class="space-y-2">${renderSections(fir.bns_sections)}</div>
           </div>
         </div>
 
         ${(fir.nearest_police_station || stationMapUrl) ? `
-          <div class="p-4 rounded-2xl bg-emerald-500/12 border border-emerald-400/25 text-xs flex flex-wrap items-center justify-between gap-3">
+          <div class="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span class="font-bold text-emerald-200 block">🏢 ${fir.nearest_police_station || "Nearest Police Station"}</span>
-              ${fir.police_station_address ? `<div class="text-emerald-100/80 mt-0.5">${fir.police_station_address}</div>` : ""}
-              ${fir.police_station_phone ? `<div class="text-emerald-200/90 mt-0.5">📞 ${fir.police_station_phone}</div>` : ""}
+              <span class="font-bold text-emerald-950 block">${fir.nearest_police_station || "Nearest Police Station"}</span>
+              ${fir.police_station_address ? `<div class="text-emerald-800 mt-0.5">${fir.police_station_address}</div>` : ""}
+              ${fir.police_station_phone ? `<div class="text-emerald-900 mt-0.5">Phone: ${fir.police_station_phone}</div>` : ""}
             </div>
             ${stationMapUrl ? `
               <a href="${stationMapUrl}" target="_blank" rel="noopener"
-                class="px-3.5 py-2 rounded-full bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/35 text-white font-semibold transition whitespace-nowrap">
-                🗺️ Google Maps Directions ↗
+                class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold whitespace-nowrap">
+                Open Google Maps Directions
               </a>` : ""}
           </div>` : ""}
 
-        <div class="spatial-panel rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="flex items-center gap-3 flex-1 min-w-[200px]">
-            <span class="text-slate-300 whitespace-nowrap">AI Confidence: <b class="text-white">${conf}%</b></span>
-            <div class="flex-1 h-2 rounded-full bg-white/10 overflow-hidden max-w-[140px]">
-              <div class="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400" style="width: ${conf}%"></div>
-            </div>
-            <span class="text-slate-400">· <span class="text-sky-300 font-semibold">${fir.language_of_complaint || "auto"}</span></span>
-          </div>
-          ${fir.missing_fields && fir.missing_fields.length ? `<div class="text-amber-300">Missing: ${fir.missing_fields.join(", ")}</div>` : ""}
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-300/80">
-          <span>🌐 Online Registration:</span>
-          <div class="flex flex-wrap gap-2">
-            <a href="https://digitalpolice.gov.in" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-sky-300 transition">digitalpolice.gov.in ↗</a>
-            <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-sky-300 transition">cybercrime.gov.in (1930) ↗</a>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-600">
+          <div>Completeness: <b>${conf}%</b> · Language: <span class="font-semibold">${fir.language_of_complaint || "auto"}</span></div>
+          <div class="flex gap-3">
+            <a href="https://digitalpolice.gov.in" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">digitalpolice.gov.in</a>
+            <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">cybercrime.gov.in (1930)</a>
           </div>
         </div>
       `;
@@ -521,13 +561,16 @@
     async function confirmFir(id, btn) {
       btn.disabled = true;
       btn.textContent = "Confirming...";
-      const res = await fetch(`/api/v1/fir/${id}/confirm`, { method: "POST" });
+      const res = await fetch(`/api/v1/fir/${id}/confirm`, {
+        method: "POST",
+        headers: authHeaders(),
+      });
       if (res.ok) {
-        btn.textContent = "✓ Submitted";
-        btn.className = "px-4 py-2 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-semibold cursor-default";
+        btn.textContent = "Submitted";
+        btn.className = "px-3.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-semibold cursor-default";
       } else {
         btn.disabled = false;
-        btn.textContent = "✓ Confirm Draft";
+        btn.textContent = "Confirm Draft";
       }
     }
 
@@ -537,19 +580,19 @@
       const btn = document.getElementById("submit-btn");
       errBox.classList.add("hidden");
       btn.disabled = true;
-      btn.textContent = "Analyzing & Mapping Legal Sections...";
+      btn.textContent = "Generating Draft...";
 
       try {
         const payload = {
           text: document.getElementById("complaint-text").value,
-          phone: document.getElementById("complaint-phone").value || null,
+          phone: currentUserPhone,
           language: document.getElementById("complaint-lang").value || null,
           latitude: userLat,
           longitude: userLng,
         };
         const res = await fetch("/api/v1/fir/generate", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify(payload),
         });
         const rawText = await res.text();
@@ -559,6 +602,7 @@
         } catch {
           throw new Error(`Server error (${res.status}): ${rawText || res.statusText}`);
         }
+        if (res.status === 401) { logout(); return; }
         if (!res.ok) throw new Error(data.detail || "Failed to generate FIR");
         renderDraftCard(data);
       } catch (err) {
@@ -566,17 +610,16 @@
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Generate Structured FIR Draft";
+        btn.textContent = "Generate FIR Draft";
       }
     });
 
     async function loadFirs() {
-      const phone = document.getElementById("filter-phone").value.trim();
-      const url = phone ? `/api/v1/fir?phone=${encodeURIComponent(phone)}` : "/api/v1/fir";
       const container = document.getElementById("firs-list");
-      container.innerHTML = `<p class="text-xs text-slate-400">Loading FIRs...</p>`;
+      container.innerHTML = `<p class="text-xs text-slate-500">Loading your FIRs...</p>`;
       try {
-        const res = await fetch(url);
+        const res = await fetch("/api/v1/fir", { headers: authHeaders() });
+        if (res.status === 401) { logout(); return; }
         const rawText = await res.text();
         let list;
         try {
@@ -586,34 +629,33 @@
         }
         if (!res.ok) throw new Error(list.detail || "Failed to load FIRs");
         if (!list.length) {
-          container.innerHTML = `<p class="text-xs text-slate-400">No FIRs found.</p>`;
+          container.innerHTML = `<p class="text-xs text-slate-500">No FIRs found for ${currentUserPhone}.</p>`;
           return;
         }
         container.innerHTML = list.map(f => `
-          <div class="spatial-glass spatial-card-hover rounded-2xl p-5 flex flex-col justify-between gap-3">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
             <div>
               <div class="flex justify-between items-center">
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/25 text-sky-200">${f.incident_type || "Complaint"}</span>
+                <span class="text-xs font-bold text-blue-700">${f.incident_type || "Complaint"}</span>
                 <span class="text-[11px] text-slate-400">${new Date(f.created_at).toLocaleString()}</span>
               </div>
-              <p class="text-sm font-semibold text-white mt-2.5">${f.complainant_name || "Anonymous"} <span class="text-slate-400 font-normal">(${f.complainant_phone || "N/A"})</span></p>
-              <p class="text-xs text-slate-300/80 mt-1 line-clamp-2">${f.incident_description || ""}</p>
+              <p class="text-sm font-semibold text-slate-900 mt-1.5">${f.complainant_name || "Complainant"} (${f.complainant_phone || currentUserPhone})</p>
+              <p class="text-xs text-slate-600 mt-1 line-clamp-2">${f.incident_description || ""}</p>
             </div>
-            <div class="flex justify-between items-center pt-3 border-t border-white/10">
+            <div class="flex justify-between items-center pt-2.5 border-t border-slate-100">
               <span class="text-[11px] font-mono text-slate-400">${f.id.slice(0, 8)}...</span>
-              <a href="/api/v1/fir/${f.id}/pdf" target="_blank"
-                class="text-xs font-semibold text-sky-300 hover:text-sky-200 transition">
-                ⬇ Download PDF
-              </a>
+              <button onclick="downloadPdf('${f.id}')" class="text-xs font-semibold text-blue-700 hover:underline">
+                Download PDF
+              </button>
             </div>
           </div>
         `).join("");
       } catch (err) {
-        container.innerHTML = `<p class="text-xs text-red-300">${err.message}</p>`;
+        container.innerHTML = `<p class="text-xs text-red-600">${err.message}</p>`;
       }
     }
 
-    checkHealth();
+    showAuthState();
   </script>
 </body>
 </html>

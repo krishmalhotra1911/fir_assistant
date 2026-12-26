@@ -12,9 +12,11 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from app.core.auth import create_access_token
 from app.core.rate_limiter import RateLimitMiddleware
 from app.db.session import get_db
 from app.main import app
+from app.models.complaint import Complaint, ComplaintStatus, MessageType
 from app.models.fir import FIR
 from app.schemas.fir import ExtractedFIRData, LegalSection
 from app.services.pdf_generator import generate_fir_pdf
@@ -111,8 +113,15 @@ def test_rate_limiter_enforces_limit_and_exempts_health():
 
 def test_download_fir_pdf_endpoint():
     fir = _make_sample_fir()
+    complaint = Complaint(
+        id=fir.complaint_id,
+        whatsapp_number="+919876543210",
+        message_sid="API-TEST",
+        message_type=MessageType.TEXT,
+        status=ComplaintStatus.DRAFT_READY,
+    )
     mock_result = MagicMock()
-    mock_result.scalar_one_or_none.return_value = fir
+    mock_result.first.return_value = (fir, complaint)
 
     mock_db = AsyncMock()
     mock_db.execute = AsyncMock(return_value=mock_result)
@@ -120,10 +129,14 @@ def test_download_fir_pdf_endpoint():
     async def override_get_db():
         yield mock_db
 
+    token = create_access_token("+919876543210")
     app.dependency_overrides[get_db] = override_get_db
     try:
         with TestClient(app) as client:
-            res = client.get(f"/api/v1/fir/{fir.id}/pdf")
+            res = client.get(
+                f"/api/v1/fir/{fir.id}/pdf",
+                headers={"Authorization": f"Bearer {token}"},
+            )
         assert res.status_code == 200
         assert res.headers["content-type"] == "application/pdf"
         assert res.content.startswith(b"%PDF-")
@@ -175,6 +188,7 @@ def test_generate_fir_endpoint():
     async def override_get_db():
         yield mock_db
 
+    token = create_access_token("+919876543210")
     app.dependency_overrides[get_db] = override_get_db
     try:
         with patch(
@@ -184,6 +198,7 @@ def test_generate_fir_endpoint():
             with TestClient(app) as client:
                 res = client.post(
                     "/api/v1/fir/generate",
+                    headers={"Authorization": f"Bearer {token}"},
                     json={"text": "My laptop was stolen from my car at Indiranagar."},
                 )
         assert res.status_code == 201
@@ -191,5 +206,63 @@ def test_generate_fir_endpoint():
         assert data["incident_type"] == "Theft"
         assert data["complainant_name"] == "Priya Sharma"
         assert data["confidence_score"] == 0.88
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_otp_login_flow_and_token():
+    with patch("app.api.endpoints.auth.whatsapp.send_message", new_callable=AsyncMock):
+        with TestClient(app) as client:
+            req_res = client.post(
+                "/api/v1/auth/request-otp",
+                json={"phone": "9876543210"},
+            )
+            assert req_res.status_code == 200
+            req_data = req_res.json()
+            assert req_data["phone"] == "+919876543210"
+            otp = req_data["demo_otp"]
+
+            ver_res = client.post(
+                "/api/v1/auth/verify-otp",
+                json={"phone": "9876543210", "otp": otp},
+            )
+            assert ver_res.status_code == 200
+            token = ver_res.json()["access_token"]
+
+            me_res = client.get(
+                "/api/v1/auth/me",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            assert me_res.status_code == 200
+            assert me_res.json()["phone"] == "+919876543210"
+
+
+def test_fir_privacy_blocks_other_user():
+    fir = _make_sample_fir()
+    complaint = Complaint(
+        id=fir.complaint_id,
+        whatsapp_number="+919876543210",
+        message_sid="API-TEST",
+        message_type=MessageType.TEXT,
+        status=ComplaintStatus.DRAFT_READY,
+    )
+    mock_result = MagicMock()
+    mock_result.first.return_value = (fir, complaint)
+
+    mock_db = AsyncMock()
+    mock_db.execute = AsyncMock(return_value=mock_result)
+
+    async def override_get_db():
+        yield mock_db
+
+    other_user_token = create_access_token("+919999999999")
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        with TestClient(app) as client:
+            res = client.get(
+                f"/api/v1/fir/{fir.id}",
+                headers={"Authorization": f"Bearer {other_user_token}"},
+            )
+        assert res.status_code == 403
     finally:
         app.dependency_overrides.clear()
