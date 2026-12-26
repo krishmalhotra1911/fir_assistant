@@ -25,13 +25,12 @@ settings = get_settings()
 async def lifespan(app: FastAPI):
     """Application startup and shutdown events."""
     logger.info("🚀 Starting %s v%s [%s]", settings.app_title, settings.app_version, settings.app_env)
-    if settings.database_url.startswith("sqlite"):
-        from app.db.base import Base
-        from app.db.session import engine
+    from app.db.base import Base
+    from app.db.session import engine
 
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
-        logger.info("📦 SQLite local database tables initialized")
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    logger.info("📦 Database tables verified/initialized")
     yield
     logger.info("🛑 Shutting down %s", settings.app_title)
 
