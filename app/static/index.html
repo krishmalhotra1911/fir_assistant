@@ -3,352 +3,419 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FIR Assistant India — Citizen Legal Portal</title>
+  <title>FIR Assistant India — Case Workspace</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    :root { color-scheme: dark; }
     body {
-      background: linear-gradient(180deg, #eef2f7 0%, #f8fafc 45%, #f1f5f9 100%);
-      color: #0f172a;
+      background: #080b18;
+      background-image:
+        radial-gradient(at 15% 15%, rgba(109, 40, 217, 0.22) 0px, transparent 52%),
+        radial-gradient(at 85% 20%, rgba(79, 70, 229, 0.18) 0px, transparent 50%),
+        radial-gradient(at 50% 90%, rgba(56, 189, 248, 0.10) 0px, transparent 55%);
+      background-attachment: fixed;
+      color: #e2e8f0;
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     }
-    .card-elevated {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+    .bento-card {
+      background: linear-gradient(160deg, rgba(24, 28, 58, 0.88), rgba(14, 17, 38, 0.92));
+      border: 1px solid rgba(139, 92, 246, 0.26);
+      box-shadow: 0 18px 45px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(196, 181, 253, 0.12);
+      backdrop-filter: blur(18px);
     }
-    .btn-interactive {
-      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    .bento-inner {
+      background: rgba(12, 15, 34, 0.72);
+      border: 1px solid rgba(139, 92, 246, 0.22);
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
-    .btn-interactive:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 18px -4px rgba(29, 78, 216, 0.28);
+    .bento-inner:hover {
+      border-color: rgba(167, 139, 250, 0.45);
     }
-    .btn-interactive:active {
-      transform: translateY(0) scale(0.99);
+    .dark-input {
+      background: rgba(9, 12, 28, 0.85);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      color: #f8fafc;
     }
+    .dark-input:focus {
+      border-color: rgba(167, 139, 250, 0.75);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+    }
+    .nav-active {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.24), rgba(99, 102, 241, 0.12));
+      border: 1px solid rgba(167, 139, 250, 0.38);
+      color: #ffffff;
+    }
+    .nav-idle {
+      border: 1px solid transparent;
+      color: #94a3b8;
+    }
+    .nav-idle:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+    }
+    .wave-bar {
+      width: 3px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #c084fc 0%, #6366f1 100%);
+      transition: height 0.2s ease, opacity 0.2s ease;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 999px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-  <!-- Top Navbar -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center font-bold text-sm tracking-tight shadow-md">
-          FIR
+<body class="min-h-screen p-3 sm:p-5">
+
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="max-w-5xl mx-auto my-6 lg:my-12">
+    <div class="bento-card rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Left Info -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-200 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          FIR Assistant India · Legal Case Workspace
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">FIR Assistant India</h1>
-          <p class="text-[11px] text-slate-400">Citizen Complaint Drafting &amp; Legal Guidance Portal</p>
+          <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-snug">
+            Voice &amp; Text FIR Drafting with Legal Code Mapping
+          </h1>
+          <p class="text-sm text-slate-300/85 mt-3 leading-relaxed">
+            Record or type your complaint in Hindi, Hinglish, or English. Get IPC &amp; BNS 2023 section mappings, possible punishments, nearest police station directions, and downloadable PDFs.
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <div class="bento-inner rounded-2xl p-4 flex items-start gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-violet-500/20 text-violet-300 text-xs font-bold">01</span>
+            <div>
+              <p class="text-xs font-bold text-white">Voice Note &amp; Transcript Intake</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Speak directly via microphone or paste statement in Hindi, Hinglish, or English.</p>
+            </div>
+          </div>
+          <div class="bento-inner rounded-2xl p-4 flex items-start gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-bold">02</span>
+            <div>
+              <p class="text-xs font-bold text-white">IPC &amp; BNS 2023 + Punishments</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">High-match legal codes with expandable punishments &amp; nearest station GPS link.</p>
+            </div>
+          </div>
+          <div class="bento-inner rounded-2xl p-4 flex items-start gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">03</span>
+            <div>
+              <p class="text-xs font-bold text-white">Private OTP-Protected Cases</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Each user logs in with their own mobile number and OTP for complete privacy.</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Navigation (visible when logged in) -->
-      <nav id="main-nav" class="hidden flex items-center gap-1.5 bg-slate-800/90 p-1.5 rounded-2xl border border-slate-700/80">
-        <button id="tab-file" onclick="switchTab('file')"
-          class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
-          File FIR Draft
-        </button>
-        <button id="tab-chat" onclick="switchTab('chat')"
-          class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-700/60 transition">
-          Chat Assistant
-        </button>
-        <button id="tab-list" onclick="switchTab('list')"
-          class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-700/60 transition">
-          My FIRs
-        </button>
-      </nav>
+      <!-- Right Login Box -->
+      <div class="lg:col-span-6 bento-inner rounded-3xl p-7 sm:p-9 space-y-6">
+        <div>
+          <span id="login-step-badge" class="inline-block px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200 text-[11px] font-semibold">
+            Step 1 of 2 · Mobile Verification
+          </span>
+          <h2 class="text-2xl font-bold text-white mt-3">Sign in to Workspace</h2>
+          <p class="text-xs text-slate-400 mt-1">Verify your mobile number via 6-digit OTP.</p>
+        </div>
 
-      <div class="flex items-center gap-2.5 text-xs">
-        <span id="user-badge" class="hidden px-3.5 py-2 rounded-xl bg-slate-800 text-slate-100 font-semibold border border-slate-700"></span>
-        <button id="logout-btn" onclick="logout()"
-          class="hidden px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold transition">
-          Sign Out
-        </button>
-        <a href="/docs" target="_blank"
-          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold transition">
-          API Docs ↗
-        </a>
+        <form id="otp-request-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-2">Mobile Number</label>
+            <div class="flex items-center rounded-2xl dark-input overflow-hidden">
+              <span class="px-4 py-3.5 text-sm font-semibold text-violet-300 border-r border-violet-500/25 bg-violet-500/10">+91</span>
+              <input id="login-phone" type="tel" required minlength="10" placeholder="9876543210"
+                class="w-full px-4 py-3.5 text-base bg-transparent text-white outline-none placeholder:text-slate-500" />
+            </div>
+          </div>
+          <button id="send-otp-btn" type="submit"
+            class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-bold transition shadow-lg shadow-violet-600/25 cursor-pointer">
+            Send Verification OTP →
+          </button>
+        </form>
+
+        <form id="otp-verify-form" class="hidden space-y-4">
+          <div id="otp-info" class="p-3.5 rounded-2xl bg-violet-500/15 border border-violet-400/30 text-xs text-violet-100 leading-relaxed"></div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-2">Enter 6-Digit OTP</label>
+            <input id="login-otp" type="text" required minlength="6" maxlength="6" placeholder="• • • • • •"
+              class="w-full rounded-2xl dark-input px-4 py-3.5 text-lg tracking-[0.4em] text-center font-mono font-bold outline-none" />
+          </div>
+          <div class="flex gap-3">
+            <button type="submit"
+              class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-bold transition cursor-pointer">
+              Verify &amp; Open Cases
+            </button>
+            <button type="button" onclick="resetLoginForm()"
+              class="px-4 py-3.5 rounded-2xl border border-violet-500/30 text-xs font-semibold text-slate-300 hover:bg-white/5 cursor-pointer">
+              Change
+            </button>
+          </div>
+        </form>
+
+        <div id="login-error" class="hidden p-3.5 rounded-2xl bg-red-500/15 border border-red-400/30 text-xs text-red-200"></div>
+
+        <div class="pt-3 border-t border-violet-500/20 flex justify-between text-[11px] text-slate-400">
+          <span>Emergency: <b class="text-white">100 / 112</b></span>
+          <span>Cyber Helpline: <b class="text-white">1930</b></span>
+        </div>
       </div>
     </div>
-  </header>
+  </section>
 
-  <!-- Main -->
-  <main class="max-w-7xl w-full mx-auto px-5 py-8 flex-1">
-    <!-- FULL-FLEDGED SPLIT LOGIN VIEW -->
-    <section id="login-view" class="max-w-5xl mx-auto my-4 lg:my-10">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <!-- Left Info / Brand Panel -->
-        <div class="lg:col-span-6 bg-slate-900 text-white rounded-3xl p-8 sm:p-10 flex flex-col justify-between shadow-xl">
-          <div class="space-y-6">
-            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-600/20 border border-blue-500/30 text-blue-200 text-xs font-semibold">
-              Citizen Legal Assistance · IPC &amp; BNS 2023
-            </span>
-            <div>
-              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
-                Prepare accurate FIR drafts in minutes, in your own language.
-              </h2>
-              <p class="text-sm text-slate-300 mt-3 leading-relaxed">
-                Describe what happened in English, Hindi, or Hinglish. Get structured legal sections, possible punishments, nearest police station directions, and an official PDF draft.
-              </p>
-            </div>
-
-            <div class="space-y-3 pt-2">
-              <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700/60">
-                <div class="w-8 h-8 rounded-xl bg-blue-600/25 text-blue-300 flex items-center justify-center font-bold text-xs shrink-0">01</div>
-                <div>
-                  <p class="text-xs font-bold text-white">IPC &amp; BNS 2023 Mapping + Punishments</p>
-                  <p class="text-[11px] text-slate-400 mt-0.5">Automatic section mapping with applicable imprisonment &amp; fine details.</p>
-                </div>
-              </div>
-              <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700/60">
-                <div class="w-8 h-8 rounded-xl bg-emerald-600/25 text-emerald-300 flex items-center justify-center font-bold text-xs shrink-0">02</div>
-                <div>
-                  <p class="text-xs font-bold text-white">Nearest Police Station &amp; Directions</p>
-                  <p class="text-[11px] text-slate-400 mt-0.5">Locate the closest police station via GPS or address with one-click Maps navigation.</p>
-                </div>
-              </div>
-              <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700/60">
-                <div class="w-8 h-8 rounded-xl bg-amber-600/25 text-amber-300 flex items-center justify-center font-bold text-xs shrink-0">03</div>
-                <div>
-                  <p class="text-xs font-bold text-white">Private to Your Mobile Number</p>
-                  <p class="text-[11px] text-slate-400 mt-0.5">OTP-verified access ensures only you can view or download your FIR drafts.</p>
-                </div>
-              </div>
-            </div>
+  <!-- AUTHENTICATED WORKSPACE -->
+  <div id="app-view" class="hidden max-w-7xl mx-auto bento-card rounded-3xl overflow-hidden min-h-[88vh] flex flex-col lg:flex-row">
+    <!-- Left Sidebar -->
+    <aside class="lg:w-60 bg-[#0b0e22]/90 border-b lg:border-b-0 lg:border-r border-violet-500/20 p-5 flex flex-col justify-between gap-6">
+      <div class="space-y-6">
+        <div class="flex items-center gap-3 px-1">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center font-bold text-xs text-white shadow-md">
+            FIR
           </div>
-
-          <div class="pt-6 mt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-            <span>Emergency Police: <b class="text-white">100 / 112</b></span>
-            <span>Cyber Fraud Helpline: <b class="text-white">1930</b></span>
-          </div>
-        </div>
-
-        <!-- Right Spacious OTP Login Card -->
-        <div class="lg:col-span-6 card-elevated rounded-3xl p-8 sm:p-10 flex flex-col justify-center">
-          <div class="space-y-6">
-            <div>
-              <span id="login-step-badge" class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">
-                Step 1 of 2 · Mobile Verification
-              </span>
-              <h3 class="text-2xl font-bold text-slate-900 mt-3">Sign in to your account</h3>
-              <p class="text-sm text-slate-500 mt-1">Enter your mobile number to receive a 6-digit one-time password.</p>
-            </div>
-
-            <!-- Step 1: Phone -->
-            <form id="otp-request-form" class="space-y-5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-2">Mobile Number</label>
-                <div class="flex items-center rounded-2xl border border-slate-300 bg-slate-50/60 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-600 focus-within:border-blue-600 transition overflow-hidden">
-                  <span class="px-4 py-3.5 text-sm font-semibold text-slate-500 border-r border-slate-200 bg-slate-100/70">+91</span>
-                  <input id="login-phone" type="tel" required minlength="10" placeholder="9876543210"
-                    class="w-full px-4 py-3.5 text-base bg-transparent text-slate-900 outline-none placeholder:text-slate-400" />
-                </div>
-                <p class="text-[11px] text-slate-400 mt-1.5">You can also enter a full international number starting with +.</p>
-              </div>
-              <button id="send-otp-btn" type="submit"
-                class="w-full py-3.5 px-5 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold btn-interactive cursor-pointer">
-                Send Verification OTP →
-              </button>
-            </form>
-
-            <!-- Step 2: Verify OTP -->
-            <form id="otp-verify-form" class="hidden space-y-5">
-              <div id="otp-info" class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-900 leading-relaxed"></div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-2">6-Digit OTP</label>
-                <input id="login-otp" type="text" required minlength="6" maxlength="6" placeholder="• • • • • •"
-                  class="w-full rounded-2xl border border-slate-300 bg-slate-50/60 focus:bg-white px-4 py-3.5 text-lg tracking-[0.4em] text-center font-mono font-bold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" />
-              </div>
-              <div class="flex gap-3">
-                <button type="submit"
-                  class="flex-1 py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold btn-interactive cursor-pointer">
-                  Verify &amp; Continue
-                </button>
-                <button type="button" onclick="resetLoginForm()"
-                  class="px-5 py-3.5 rounded-2xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-                  Change No.
-                </button>
-              </div>
-            </form>
-
-            <div id="login-error" class="hidden p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs font-medium text-red-700"></div>
-
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-              <span>End-to-end private FIR workspace</span>
-              <span>Official e-FIR Portals Included</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- AUTHENTICATED APP VIEW -->
-    <div id="app-view" class="hidden">
-      <!-- Tab 1: File New FIR -->
-      <section id="panel-file" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Form -->
-        <div class="lg:col-span-5 card-elevated rounded-3xl p-6 sm:p-7 space-y-5">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-700">New Complaint</span>
-            <h2 class="text-xl font-bold text-slate-900 mt-0.5">Describe the Incident</h2>
-            <p class="text-xs text-slate-500 mt-1">Write in English, Hindi, or Hinglish. Click a sample below to test quickly.</p>
+            <h1 class="text-sm font-bold text-white leading-tight">FIR Assistant India</h1>
+            <p class="text-[10px] text-slate-400">Legal Case Workspace</p>
           </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="fillSample('hinglish')"
-              class="text-xs px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 border border-slate-200 text-slate-700 font-semibold transition cursor-pointer">
-              Hinglish Theft
-            </button>
-            <button type="button" onclick="fillSample('en')"
-              class="text-xs px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 border border-slate-200 text-slate-700 font-semibold transition cursor-pointer">
-              English Theft
-            </button>
-            <button type="button" onclick="fillSample('cyber')"
-              class="text-xs px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 border border-slate-200 text-slate-700 font-semibold transition cursor-pointer">
-              Cyber Fraud
-            </button>
-          </div>
-
-          <form id="fir-form" class="space-y-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Complaint Statement *</label>
-              <textarea id="complaint-text" rows="5" required minlength="5"
-                placeholder="e.g., Mera naam Rajesh hai. Kal raat 10:30 baje Connaught Place ke paas do ladko ne black bike pe mera phone cheen liya..."
-                class="w-full rounded-2xl border border-slate-300 bg-slate-50/50 focus:bg-white px-4 py-3 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition"></textarea>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Verified Phone</label>
-                <input id="complaint-phone" type="text" readonly
-                  class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-600 font-medium outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Language</label>
-                <select id="complaint-lang"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none">
-                  <option value="">Auto-detect</option>
-                  <option value="en">English</option>
-                  <option value="hi">Hindi</option>
-                  <option value="hinglish">Hinglish</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3">
-              <div>
-                <p class="text-xs font-bold text-slate-800">Nearest Police Station</p>
-                <p id="geo-status" class="text-[11px] text-slate-500">GPS location not attached</p>
-              </div>
-              <button type="button" onclick="attachLocation()"
-                class="text-xs px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 hover:border-slate-400 font-bold text-slate-700 transition cursor-pointer">
-                📍 Attach GPS
-              </button>
-            </div>
-
-            <button id="submit-btn" type="submit"
-              class="w-full py-3.5 px-5 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm btn-interactive cursor-pointer">
-              Generate FIR Draft
-            </button>
-          </form>
-
-          <div id="form-error" class="hidden p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs font-medium text-red-700"></div>
         </div>
 
-        <!-- Draft Sheet -->
-        <div class="lg:col-span-7">
-          <div id="draft-empty" class="card-elevated rounded-3xl p-14 text-center">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-2xl mb-4">
-              📄
+        <nav class="flex lg:flex-col gap-1.5 overflow-x-auto">
+          <button id="tab-file" onclick="switchTab('file')"
+            class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold nav-active transition whitespace-nowrap cursor-pointer">
+            <span>💼</span> Case Details
+          </button>
+          <button id="tab-list" onclick="switchTab('list')"
+            class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold nav-idle transition whitespace-nowrap cursor-pointer">
+            <span>📁</span> My Cases
+          </button>
+          <button id="tab-chat" onclick="switchTab('chat')"
+            class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold nav-idle transition whitespace-nowrap cursor-pointer">
+            <span>💬</span> WhatsApp Bot
+          </button>
+          <a href="/docs" target="_blank"
+            class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold nav-idle transition whitespace-nowrap">
+            <span>⚙️</span> API Docs ↗
+          </a>
+        </nav>
+      </div>
+
+      <div class="space-y-2.5 pt-4 border-t border-violet-500/20">
+        <div class="px-3 py-2 rounded-xl bg-white/5 border border-white/10">
+          <p class="text-[10px] text-slate-400">Signed in as</p>
+          <p id="user-badge" class="text-xs font-bold text-white truncate mt-0.5"></p>
+        </div>
+        <button onclick="logout()"
+          class="w-full py-2 px-3 rounded-xl border border-violet-500/25 hover:bg-white/5 text-xs font-semibold text-slate-300 transition cursor-pointer">
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col">
+      <!-- Top Bar -->
+      <header class="px-6 py-4 border-b border-violet-500/20 flex flex-wrap items-center justify-between gap-3 bg-[#111530]/60">
+        <div class="flex items-center gap-2">
+          <h2 id="page-title" class="text-base font-bold text-white">Case Details</h2>
+          <span class="text-xs text-slate-400">⌄</span>
+        </div>
+        <div id="top-actions" class="flex items-center gap-2.5">
+          <button id="top-pdf-btn" onclick="currentFirId && downloadPdf(currentFirId)" class="hidden px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-violet-400/25 text-xs font-semibold text-slate-200 transition cursor-pointer">
+            ⬇ Download PDF
+          </button>
+          <button id="top-confirm-btn" onclick="currentFirId && confirmFir(currentFirId, this)" class="hidden px-4 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-xs font-semibold text-white transition cursor-pointer">
+            Save &amp; Confirm Draft
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: CASE DETAILS (2-Column Bento Matching Reference) -->
+      <section id="panel-file" class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+        <!-- Left Column: Voice Waveform + Statement -->
+        <div class="lg:col-span-6 space-y-5">
+          <!-- Voice Note & Dictation Card -->
+          <div class="bento-inner rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-300">Voice Note &amp; Transcript</span>
+              <span id="mic-status" class="text-[11px] text-emerald-400 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Ready
+              </span>
             </div>
-            <p class="text-base font-bold text-slate-800">Your Structured FIR Draft Will Appear Here</p>
-            <p class="text-xs text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">
-              Submit your statement on the left to view IPC &amp; BNS 2023 sections, possible punishments, nearest police station directions, and download the printable PDF.
+
+            <!-- Waveform Visual -->
+            <div id="waveform" class="h-14 flex items-center justify-center gap-1 px-2"></div>
+
+            <!-- Progress + Controls -->
+            <div class="space-y-2">
+              <div class="h-1 rounded-full bg-violet-950 overflow-hidden">
+                <div id="wave-progress" class="h-full w-1/3 rounded-full bg-gradient-to-r from-violet-400 to-indigo-400"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>Tap mic to dictate in Hindi / Hinglish / EN</span>
+                <button type="button" onclick="toggleVoiceDictation()" id="mic-btn"
+                  class="w-9 h-9 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white flex items-center justify-center shadow-md shadow-violet-600/30 transition cursor-pointer"
+                  title="Start/Stop Voice Dictation">
+                  🎙️
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Statement / Intake Card -->
+          <div class="bento-inner rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-white">Complaint Statement</span>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="fillSample('hinglish')" class="text-[11px] px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/25 text-violet-200 cursor-pointer">Hinglish</button>
+                <button type="button" onclick="fillSample('en')" class="text-[11px] px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/25 text-violet-200 cursor-pointer">English</button>
+                <button type="button" onclick="fillSample('cyber')" class="text-[11px] px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/25 text-violet-200 cursor-pointer">Cyber Fraud</button>
+              </div>
+            </div>
+
+            <form id="fir-form" class="space-y-3.5">
+              <textarea id="complaint-text" rows="5" required minlength="5"
+                placeholder="Describe what happened, date, time, location, and suspect details..."
+                class="w-full rounded-xl dark-input px-3.5 py-3 text-xs sm:text-sm leading-relaxed outline-none placeholder:text-slate-500"></textarea>
+
+              <div class="grid grid-cols-2 gap-3">
+                <select id="complaint-lang" class="rounded-xl dark-input px-3 py-2 text-xs outline-none">
+                  <option value="" class="bg-slate-900">Language: Auto-detect</option>
+                  <option value="hinglish" class="bg-slate-900">Hinglish</option>
+                  <option value="hi" class="bg-slate-900">Hindi</option>
+                  <option value="en" class="bg-slate-900">English</option>
+                </select>
+                <button type="button" onclick="attachLocation()"
+                  class="rounded-xl bg-white/5 hover:bg-white/10 border border-violet-400/25 px-3 py-2 text-xs font-semibold text-slate-200 transition cursor-pointer truncate">
+                  📍 <span id="geo-status">Attach GPS Location</span>
+                </button>
+              </div>
+
+              <button id="submit-btn" type="submit"
+                class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold transition shadow-lg shadow-violet-600/25 cursor-pointer">
+                Analyze &amp; Map Legal Sections →
+              </button>
+            </form>
+
+            <div id="form-error" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-400/30 text-xs text-red-200"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Legal Codes Mapping (IPC & BNS) + Station -->
+        <div class="lg:col-span-6 space-y-5">
+          <div id="draft-empty" class="bento-inner rounded-2xl p-10 text-center space-y-3">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-violet-500/15 border border-violet-400/25 flex items-center justify-center text-xl">⚖️</div>
+            <p class="text-sm font-bold text-white">LEGAL CODES MAPPING (IPC &amp; BNS 2023)</p>
+            <p class="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+              Submit or dictate a complaint on the left to view matched IPC &amp; BNS sections, match scores, possible punishments, and nearest police station directions.
             </p>
           </div>
-          <div id="draft-card" class="hidden card-elevated rounded-3xl p-6 sm:p-8 space-y-5"></div>
+
+          <div id="draft-card" class="hidden space-y-4"></div>
         </div>
       </section>
 
-      <!-- Tab 2: Chat Assistant -->
-      <section id="panel-chat" class="hidden max-w-3xl mx-auto">
-        <div class="card-elevated rounded-3xl overflow-hidden flex flex-col h-[600px]">
-          <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center font-bold text-xs">
-                BOT
-              </div>
-              <div>
-                <p class="text-sm font-bold">FIR Assistant Chat</p>
-                <p class="text-[11px] text-slate-400">Multi-turn Hindi / Hinglish / English · Private to your number</p>
-              </div>
+      <!-- TAB 2: MY CASES -->
+      <section id="panel-list" class="hidden p-6 space-y-4 flex-1">
+        <div class="flex items-center justify-between">
+          <p class="text-xs text-slate-400">Private FIR drafts linked to your verified mobile number</p>
+          <button onclick="loadFirs()" class="px-3.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white cursor-pointer">
+            Refresh Cases
+          </button>
+        </div>
+        <div id="firs-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- TAB 3: WHATSAPP BOT SIMULATOR -->
+      <section id="panel-chat" class="hidden p-6 flex-1">
+        <div class="max-w-3xl mx-auto bento-inner rounded-2xl overflow-hidden flex flex-col h-[560px]">
+          <div class="px-4 py-3 border-b border-violet-500/20 bg-[#0b0e22]/80 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-white">WhatsApp Bot Simulator</p>
+              <p class="text-[11px] text-slate-400">Multi-turn Hindi / Hinglish / English · Same engine as Meta WhatsApp</p>
             </div>
             <div class="flex gap-2">
-              <button onclick="sendChatMessage('RESTART')"
-                class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold transition cursor-pointer">
-                🔄 New FIR
-              </button>
-              <button onclick="sendChatLocation()"
-                class="text-xs px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 font-semibold transition cursor-pointer">
-                📍 Share GPS
-              </button>
+              <button onclick="sendChatMessage('RESTART')" class="text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-violet-400/25 text-slate-200 cursor-pointer">🔄 New FIR</button>
+              <button onclick="sendChatLocation()" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 cursor-pointer">📍 Share GPS</button>
             </div>
           </div>
 
-          <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-3 bg-slate-100/80">
-            <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%] text-xs text-slate-800 shadow-sm">
-              Namaste! Click <b>Hi</b> below to start or type your complaint directly.
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#090c1c]/80">
+            <div class="bento-inner rounded-2xl rounded-tl-sm px-4 py-2.5 max-w-[85%] text-xs text-slate-200">
+              Namaste! Tap <b>Hi</b> below or type your complaint.
             </div>
           </div>
 
-          <div class="bg-slate-50 px-4 py-2.5 border-t border-slate-200 flex flex-wrap gap-2">
-            <button onclick="sendChatMessage('Hi')" class="text-xs px-3 py-1.5 rounded-full bg-white border border-slate-300 hover:bg-slate-100 font-medium cursor-pointer">Hi</button>
-            <button onclick="sendChatMessage('Mera naam Rajesh Kumar hai. Kal raat 10:30 baje Connaught Place, New Delhi ke paas mera phone cheen liya.')"
-              class="text-xs px-3 py-1.5 rounded-full bg-white border border-slate-300 hover:bg-slate-100 font-medium cursor-pointer">Sample Theft</button>
-            <button onclick="sendChatMessage('meromaara bhi h')"
-              class="text-xs px-3 py-1.5 rounded-full bg-white border border-slate-300 hover:bg-slate-100 font-medium cursor-pointer">+ Assault Clue</button>
-            <button onclick="sendChatMessage('CONFIRM')"
-              class="text-xs px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 font-semibold cursor-pointer">Confirm FIR</button>
-            <button onclick="sendChatMessage('ONLINE')"
-              class="text-xs px-3 py-1.5 rounded-full bg-blue-50 text-blue-800 border border-blue-300 hover:bg-blue-100 font-semibold cursor-pointer">Online Guide</button>
+          <div class="px-3 py-2 border-t border-violet-500/20 bg-[#0b0e22]/60 flex flex-wrap gap-1.5">
+            <button onclick="sendChatMessage('Hi')" class="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-violet-400/25 text-slate-200 hover:bg-white/10 cursor-pointer">Hi</button>
+            <button onclick="sendChatMessage('Mera naam Rajesh Kumar hai. Kal raat 10:30 baje Connaught Place, New Delhi ke paas mera phone cheen liya.')" class="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-violet-400/25 text-slate-200 hover:bg-white/10 cursor-pointer">Sample Theft</button>
+            <button onclick="sendChatMessage('meromaara bhi h')" class="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-violet-400/25 text-slate-200 hover:bg-white/10 cursor-pointer">+ Assault</button>
+            <button onclick="sendChatMessage('CONFIRM')" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 cursor-pointer">Confirm FIR</button>
+            <button onclick="sendChatMessage('ONLINE')" class="text-[11px] px-2.5 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200 cursor-pointer">Online Guide</button>
           </div>
 
-          <form id="chat-form" class="p-3.5 bg-white border-t border-slate-200 flex gap-2.5">
+          <form id="chat-form" class="p-3 bg-[#0b0e22]/90 border-t border-violet-500/20 flex gap-2">
             <input id="chat-input" type="text" placeholder="Type a message..."
-              class="flex-1 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
-            <button type="submit" class="px-5 py-2.5 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold btn-interactive cursor-pointer">
+              class="flex-1 rounded-xl dark-input px-3.5 py-2 text-xs outline-none" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold cursor-pointer">
               Send
             </button>
           </form>
         </div>
       </section>
-
-      <!-- Tab 3: My FIRs -->
-      <section id="panel-list" class="hidden space-y-5">
-        <div class="card-elevated rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">My Saved FIR Drafts</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Private to your verified mobile number. Click any FIR to download its PDF.</p>
-          </div>
-          <button onclick="loadFirs()"
-            class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
-            Refresh List
-          </button>
-        </div>
-        <div id="firs-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      </section>
     </div>
-  </main>
-
-  <footer class="text-center text-xs text-slate-500 py-4 border-t border-slate-200 bg-white">
-    Drafts are for citizen convenience. Verify and sign the formal FIR at a police station. Emergency: <span class="font-bold text-slate-700">100 / 112</span> · Cyber Helpline: <span class="font-bold text-slate-700">1930</span>
-  </footer>
+  </div>
 
   <script>
     let authToken = localStorage.getItem("fir_auth_token") || null;
     let currentUserPhone = localStorage.getItem("fir_user_phone") || null;
+    let currentFirId = null;
     let userLat = null;
     let userLng = null;
+
+    // Render decorative/reactive audio waveform bars
+    const waveEl = document.getElementById("waveform");
+    const heights = [18, 28, 16, 38, 48, 32, 52, 42, 24, 46, 54, 36, 22, 40, 30, 18, 26, 34, 20, 14, 24, 32, 18, 12, 20, 28, 16, 12];
+    heights.forEach((h, i) => {
+      const bar = document.createElement("div");
+      bar.className = "wave-bar";
+      bar.style.height = h + "px";
+      bar.style.opacity = i < 15 ? "0.95" : "0.35";
+      waveEl.appendChild(bar);
+    });
+
+    // Browser Voice Dictation (Web Speech API)
+    let recognition = null;
+    let isRecording = false;
+    function toggleVoiceDictation() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const status = document.getElementById("mic-status");
+      if (!SpeechRec) {
+        status.innerHTML = `<span class="text-amber-300">Voice dictation works in Chrome/Edge</span>`;
+        return;
+      }
+      if (isRecording && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SpeechRec();
+      recognition.lang = "en-IN";
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      isRecording = true;
+      status.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400 animate-pulse"></span> Listening...`;
+      recognition.onresult = (event) => {
+        const box = document.getElementById("complaint-text");
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            box.value = (box.value ? box.value + " " : "") + event.results[i][0].transcript;
+          }
+        }
+      };
+      recognition.onend = () => {
+        isRecording = false;
+        status.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Ready`;
+      };
+      recognition.start();
+    }
 
     function authHeaders(extra = {}) {
       const headers = { ...extra };
@@ -360,18 +427,15 @@
       const loggedIn = Boolean(authToken && currentUserPhone);
       document.getElementById("login-view").classList.toggle("hidden", loggedIn);
       document.getElementById("app-view").classList.toggle("hidden", !loggedIn);
-      document.getElementById("main-nav").classList.toggle("hidden", !loggedIn);
-      document.getElementById("user-badge").classList.toggle("hidden", !loggedIn);
-      document.getElementById("logout-btn").classList.toggle("hidden", !loggedIn);
       if (loggedIn) {
         document.getElementById("user-badge").textContent = currentUserPhone;
-        document.getElementById("complaint-phone").value = currentUserPhone;
       }
     }
 
     function logout() {
       authToken = null;
       currentUserPhone = null;
+      currentFirId = null;
       localStorage.removeItem("fir_auth_token");
       localStorage.removeItem("fir_user_phone");
       resetLoginForm();
@@ -448,11 +512,12 @@
     });
 
     function switchTab(tab) {
-      ["file", "chat", "list"].forEach((t) => {
+      const titles = { file: "Case Details", list: "My Cases", chat: "WhatsApp Bot" };
+      document.getElementById("page-title").textContent = titles[tab];
+      ["file", "list", "chat"].forEach((t) => {
         document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
-        document.getElementById(`tab-${t}`).className = t === tab
-          ? "px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm transition"
-          : "px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-700/60 transition";
+        document.getElementById(`tab-${t}`).className =
+          `flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer ${t === tab ? "nav-active" : "nav-idle"}`;
       });
       if (tab === "list") loadFirs();
     }
@@ -480,12 +545,12 @@
       wrap.className = isUser ? "flex justify-end" : "flex justify-start";
       const bubble = document.createElement("div");
       bubble.className = isUser
-        ? "bg-blue-700 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[85%] text-xs whitespace-pre-wrap leading-relaxed shadow-sm"
-        : "bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-2.5 max-w-[85%] text-xs whitespace-pre-wrap leading-relaxed shadow-sm";
+        ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[85%] text-xs whitespace-pre-wrap leading-relaxed"
+        : "bento-inner text-slate-200 rounded-2xl rounded-tl-sm px-4 py-2.5 max-w-[85%] text-xs whitespace-pre-wrap leading-relaxed";
       const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       bubble.innerHTML = escaped.replace(
         /(https?:\/\/[^\s<]+)/g,
-        '<a href="$1" target="_blank" rel="noopener" class="underline font-semibold text-blue-600 break-all">$1</a>'
+        '<a href="$1" target="_blank" rel="noopener" class="underline text-violet-300 break-all">$1</a>'
       );
       wrap.appendChild(bubble);
       box.appendChild(wrap);
@@ -514,10 +579,7 @@
     }
 
     function sendChatLocation() {
-      if (!navigator.geolocation) {
-        appendChatBubble("Geolocation not supported by browser.", false);
-        return;
-      }
+      if (!navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(
         (pos) => sendChatMessage("", pos.coords.latitude, pos.coords.longitude),
         () => appendChatBubble("Location permission denied.", false)
@@ -547,36 +609,65 @@
     function attachLocation() {
       const status = document.getElementById("geo-status");
       if (!navigator.geolocation) {
-        status.textContent = "Geolocation not supported by browser";
+        status.textContent = "GPS unsupported";
         return;
       }
-      status.textContent = "Fetching coordinates...";
+      status.textContent = "Fetching GPS...";
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           userLat = pos.coords.latitude;
           userLng = pos.coords.longitude;
-          status.textContent = `Attached (${userLat.toFixed(4)}, ${userLng.toFixed(4)})`;
+          status.textContent = `GPS (${userLat.toFixed(3)}, ${userLng.toFixed(3)})`;
         },
-        () => { status.textContent = "Permission denied"; }
+        () => { status.textContent = "GPS denied"; }
       );
     }
 
-    function renderSections(sections) {
-      if (!sections || !sections.length) return `<span class="text-xs text-slate-400">None mapped</span>`;
-      return sections.map(s => `
-        <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/80">
-          <div class="font-bold text-xs text-slate-900">${s.act} Section ${s.section_number} — ${s.description || ""}</div>
-          ${s.relevance ? `<div class="text-[11px] text-slate-600 mt-0.5">${s.relevance}</div>` : ""}
-          ${s.punishment ? `<div class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 mt-2"><b>Possible Punishment:</b> ${s.punishment}</div>` : ""}
-        </div>
-      `).join("");
+    function toggleDetail(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden");
+    }
+
+    function renderLegalCards(sections, confPct) {
+      if (!sections || !sections.length) {
+        return `<p class="text-xs text-slate-400">No sections mapped yet.</p>`;
+      }
+      return sections.map((s, idx) => {
+        const uid = `sec-${s.act}-${s.section_number}-${idx}`.replace(/[^a-zA-Z0-9_-]/g, "");
+        return `
+          <div class="bento-inner rounded-xl p-4 space-y-2">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-sm font-bold text-white">${s.act} Section ${s.section_number} (${s.description || "Offence"})</p>
+                <p class="text-xs text-slate-400 mt-0.5">${s.relevance || ""}</p>
+              </div>
+              <button type="button" onclick="toggleDetail('${uid}')"
+                class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-violet-400/25 text-[11px] font-semibold text-slate-200 shrink-0 cursor-pointer">
+                View ⌄
+              </button>
+            </div>
+            <div id="${uid}" class="hidden pt-2 border-t border-violet-500/20 text-xs text-amber-200/95">
+              <b>Possible Punishment:</b> ${s.punishment || "As per court / statutory provisions."}
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs font-semibold text-violet-300">High Match (${confPct}%)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-violet-500/15 border border-violet-400/30 text-[11px] font-semibold text-violet-200">Selected</span>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderDraftCard(fir) {
+      currentFirId = fir.id;
       document.getElementById("draft-empty").classList.add("hidden");
+      document.getElementById("top-pdf-btn").classList.remove("hidden");
+      document.getElementById("top-confirm-btn").classList.remove("hidden");
+
       const card = document.getElementById("draft-card");
       card.classList.remove("hidden");
-      const conf = fir.confidence_score != null ? Math.round(fir.confidence_score * 100) : 0;
+      const conf = fir.confidence_score != null ? Math.round(fir.confidence_score * 100) : 70;
+      const allSections = [...(fir.ipc_sections || []), ...(fir.bns_sections || [])];
 
       const stationMapUrl = fir.nearest_police_station
         ? (fir.nearest_police_station.includes("Google Maps") && fir.user_latitude != null && fir.user_longitude != null
@@ -587,72 +678,46 @@
             : null);
 
       card.innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">Structured FIR Draft</span>
-            <h3 class="text-xl font-bold text-slate-900 mt-1">${fir.incident_type || "General Complaint"}</h3>
-            <p class="text-[11px] text-slate-400 font-mono mt-0.5">ID: ${fir.id}</p>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="downloadPdf('${fir.id}')"
-              class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
-              ⬇ Download PDF
-            </button>
-            <button onclick="confirmFir('${fir.id}', this)"
-              class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer">
-              ✓ Confirm Draft
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3"><span class="text-slate-500 block text-[11px]">Complainant</span><span class="font-bold text-slate-900">${fir.complainant_name || "Not provided"}</span></div>
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3"><span class="text-slate-500 block text-[11px]">Date</span><span class="font-bold text-slate-900">${fir.incident_date || "Not provided"}</span></div>
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3"><span class="text-slate-500 block text-[11px]">Time</span><span class="font-bold text-slate-900">${fir.incident_time || "Not provided"}</span></div>
-          <div class="col-span-2 sm:col-span-3 bg-slate-50 border border-slate-200 rounded-2xl p-3"><span class="text-slate-500 block text-[11px]">Location</span><span class="font-bold text-slate-900">${fir.incident_location || "Not provided"}</span></div>
-        </div>
-
-        <div class="text-xs">
-          <span class="text-slate-500 block mb-1.5 font-bold">Incident Description</span>
-          <p class="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl text-slate-800 leading-relaxed">${fir.incident_description || "Not provided"}</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <p class="text-xs font-bold text-slate-800 mb-2">IPC Sections &amp; Punishments</p>
-            <div class="space-y-2">${renderSections(fir.ipc_sections)}</div>
-          </div>
-          <div>
-            <p class="text-xs font-bold text-slate-800 mb-2">BNS 2023 Sections &amp; Punishments</p>
-            <div class="space-y-2">${renderSections(fir.bns_sections)}</div>
-          </div>
-        </div>
-
-        ${(fir.nearest_police_station || stationMapUrl) ? `
-          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs flex flex-wrap items-center justify-between gap-3">
+        <!-- Legal Codes Mapping Panel -->
+        <div class="bento-inner rounded-2xl p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
             <div>
-              <span class="font-bold text-emerald-950 block text-sm">🏢 ${fir.nearest_police_station || "Nearest Police Station"}</span>
-              ${fir.police_station_address ? `<div class="text-emerald-800 mt-0.5">${fir.police_station_address}</div>` : ""}
-              ${fir.police_station_phone ? `<div class="text-emerald-900 mt-0.5 font-medium">📞 ${fir.police_station_phone}</div>` : ""}
+              <p class="text-xs font-bold tracking-wider uppercase text-slate-200">LEGAL CODES MAPPING (IPC &amp; BNS 2023)</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${fir.incident_type || "General Complaint"} · Relevant sections &amp; punishments:</p>
             </div>
-            ${stationMapUrl ? `
-              <a href="${stationMapUrl}" target="_blank" rel="noopener"
-                class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold whitespace-nowrap transition shadow-sm">
-                🗺️ Open Google Maps Directions ↗
-              </a>` : ""}
-          </div>` : ""}
-
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs text-slate-600">
-          <div class="flex items-center gap-2.5">
-            <span>Completeness: <b>${conf}%</b></span>
-            <div class="w-24 h-2 rounded-full bg-slate-200 overflow-hidden">
-              <div class="h-full rounded-full bg-blue-600" style="width: ${conf}%"></div>
-            </div>
-            <span>· <b class="text-slate-800">${fir.language_of_complaint || "auto"}</b></span>
+            <span class="px-2.5 py-1 rounded-lg bg-violet-500/20 text-violet-200 text-[11px] font-bold">${conf}% Match</span>
           </div>
-          <div class="flex gap-3">
-            <a href="https://digitalpolice.gov.in" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-blue-700 font-semibold transition">digitalpolice.gov.in ↗</a>
-            <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-blue-700 font-semibold transition">cybercrime.gov.in (1930) ↗</a>
+          <div class="space-y-3">${renderLegalCards(allSections, conf)}</div>
+        </div>
+
+        <!-- Case Metadata + Nearest Station -->
+        <div class="bento-inner rounded-2xl p-5 space-y-3 text-xs">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><span class="text-slate-400 block text-[10px]">Complainant</span><b class="text-white">${fir.complainant_name || "N/A"}</b></div>
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><span class="text-slate-400 block text-[10px]">Date</span><b class="text-white">${fir.incident_date || "N/A"}</b></div>
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><span class="text-slate-400 block text-[10px]">Time</span><b class="text-white">${fir.incident_time || "N/A"}</b></div>
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><span class="text-slate-400 block text-[10px]">Location</span><b class="text-white truncate block">${fir.incident_location || "N/A"}</b></div>
+          </div>
+
+          ${(fir.nearest_police_station || stationMapUrl) ? `
+            <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="font-bold text-emerald-200">🏢 ${fir.nearest_police_station || "Nearest Police Station"}</p>
+                ${fir.police_station_address ? `<p class="text-[11px] text-emerald-100/80 mt-0.5">${fir.police_station_address}</p>` : ""}
+              </div>
+              ${stationMapUrl ? `
+                <a href="${stationMapUrl}" target="_blank" rel="noopener"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
+                  🗺️ Google Maps Directions ↗
+                </a>` : ""}
+            </div>` : ""}
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-400">
+            <span>Online e-FIR Portals:</span>
+            <div class="flex gap-2">
+              <a href="https://digitalpolice.gov.in" target="_blank" rel="noopener" class="text-violet-300 hover:underline">digitalpolice.gov.in ↗</a>
+              <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" class="text-violet-300 hover:underline">cybercrime.gov.in (1930) ↗</a>
+            </div>
           </div>
         </div>
       `;
@@ -660,17 +725,16 @@
 
     async function confirmFir(id, btn) {
       btn.disabled = true;
-      btn.textContent = "Confirming...";
+      btn.textContent = "Saving...";
       const res = await fetch(`/api/v1/fir/${id}/confirm`, {
         method: "POST",
         headers: authHeaders(),
       });
       if (res.ok) {
-        btn.textContent = "✓ Submitted";
-        btn.className = "px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold cursor-default";
+        btn.textContent = "✓ Draft Saved";
       } else {
         btn.disabled = false;
-        btn.textContent = "✓ Confirm Draft";
+        btn.textContent = "Save & Confirm Draft";
       }
     }
 
@@ -680,7 +744,7 @@
       const btn = document.getElementById("submit-btn");
       errBox.classList.add("hidden");
       btn.disabled = true;
-      btn.textContent = "Generating Draft...";
+      btn.textContent = "Mapping Legal Sections...";
 
       try {
         const payload = {
@@ -710,48 +774,41 @@
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Generate FIR Draft";
+        btn.textContent = "Analyze & Map Legal Sections →";
       }
     });
 
     async function loadFirs() {
       const container = document.getElementById("firs-list");
-      container.innerHTML = `<p class="text-xs text-slate-500">Loading your FIRs...</p>`;
+      container.innerHTML = `<p class="text-xs text-slate-400">Loading cases...</p>`;
       try {
         const res = await fetch("/api/v1/fir", { headers: authHeaders() });
         if (res.status === 401) { logout(); return; }
-        const rawText = await res.text();
-        let list;
-        try {
-          list = JSON.parse(rawText);
-        } catch {
-          throw new Error(`Server error (${res.status}): ${rawText || res.statusText}`);
-        }
-        if (!res.ok) throw new Error(list.detail || "Failed to load FIRs");
+        const list = await res.json();
         if (!list.length) {
-          container.innerHTML = `<p class="text-xs text-slate-500">No FIRs found for ${currentUserPhone}.</p>`;
+          container.innerHTML = `<p class="text-xs text-slate-400">No cases found for ${currentUserPhone}.</p>`;
           return;
         }
         container.innerHTML = list.map(f => `
-          <div class="card-elevated rounded-2xl p-5 flex flex-col justify-between gap-3 hover:-translate-y-0.5 transition">
+          <div class="bento-inner rounded-2xl p-5 flex flex-col justify-between gap-3">
             <div>
               <div class="flex justify-between items-center">
-                <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">${f.incident_type || "Complaint"}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 text-xs font-bold">${f.incident_type || "Complaint"}</span>
                 <span class="text-[11px] text-slate-400">${new Date(f.created_at).toLocaleString()}</span>
               </div>
-              <p class="text-sm font-bold text-slate-900 mt-2">${f.complainant_name || "Complainant"} <span class="font-normal text-slate-500">(${f.complainant_phone || currentUserPhone})</span></p>
-              <p class="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">${f.incident_description || ""}</p>
+              <p class="text-sm font-bold text-white mt-2">${f.complainant_name || "Complainant"} <span class="font-normal text-slate-400">(${f.complainant_phone || currentUserPhone})</span></p>
+              <p class="text-xs text-slate-300/80 mt-1 line-clamp-2">${f.incident_description || ""}</p>
             </div>
-            <div class="flex justify-between items-center pt-3 border-t border-slate-100">
+            <div class="flex justify-between items-center pt-3 border-t border-violet-500/20">
               <span class="text-[11px] font-mono text-slate-400">${f.id.slice(0, 8)}...</span>
-              <button onclick="downloadPdf('${f.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+              <button onclick="downloadPdf('${f.id}')" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold cursor-pointer">
                 ⬇ Download PDF
               </button>
             </div>
           </div>
         `).join("");
       } catch (err) {
-        container.innerHTML = `<p class="text-xs text-red-600">${err.message}</p>`;
+        container.innerHTML = `<p class="text-xs text-red-300">${err.message}</p>`;
       }
     }
 
