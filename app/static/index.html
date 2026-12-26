@@ -499,39 +499,145 @@
       box.classList.remove("hidden");
     }
 
-    // Browser Voice Dictation (Web Speech API)
+    // Real Browser Audio Recording (MediaRecorder + Live Waveform + SpeechRecognition/Whisper)
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let micStream = null;
+    let audioCtx = null;
+    let animFrameId = null;
+    let recTimerId = null;
+    let recSeconds = 0;
     let recognition = null;
     let isRecording = false;
-    function toggleVoiceDictation() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function stopWaveAnimation() {
+      if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+      if (recTimerId) { clearInterval(recTimerId); recTimerId = null; }
+      if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+      const bars = waveEl.querySelectorAll(".wave-bar");
+      bars.forEach((b, i) => {
+        b.style.height = (heights[i] || 20) + "px";
+        b.style.opacity = i < 15 ? "0.95" : "0.35";
+      });
+    }
+
+    async function toggleVoiceDictation() {
       const status = document.getElementById("mic-status");
-      if (!SpeechRec) {
-        status.innerHTML = `<span class="text-amber-300">Voice dictation works in Chrome/Edge</span>`;
+      const micBtn = document.getElementById("mic-btn");
+
+      if (isRecording) {
+        isRecording = false;
+        if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+        if (recognition) { try { recognition.stop(); } catch {} recognition = null; }
+        if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
+        stopWaveAnimation();
+        micBtn.textContent = "🎙️ Dictate";
+        micBtn.className = "text-[11px] px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/30 text-violet-200 cursor-pointer";
         return;
       }
-      if (isRecording && recognition) {
-        recognition.stop();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.innerHTML = `<span class="text-amber-300">Microphone unavailable in this browser</span>`;
         return;
       }
-      recognition = new SpeechRec();
-      recognition.lang = "en-IN";
-      recognition.continuous = true;
-      recognition.interimResults = false;
+
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        status.innerHTML = `<span class="text-red-300">Mic permission denied</span>`;
+        return;
+      }
+
       isRecording = true;
-      status.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400 animate-pulse"></span> Listening...`;
-      recognition.onresult = (event) => {
+      recordedChunks = [];
+      recSeconds = 0;
+      micBtn.textContent = "⏹ Stop";
+      micBtn.className = "text-[11px] px-2.5 py-1 rounded-lg bg-red-500/30 hover:bg-red-500/40 border border-red-400/50 text-red-100 cursor-pointer animate-pulse";
+      status.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400 animate-pulse"></span> Recording...`;
+      document.getElementById("audio-duration").textContent = "00:00";
+
+      recTimerId = setInterval(() => {
+        recSeconds += 1;
+        document.getElementById("audio-duration").textContent = fmtTime(recSeconds);
+      }, 1000);
+
+      // Live audio waveform visualizer
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(micStream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        src.connect(analyser);
+        const dataArr = new Uint8Array(analyser.frequencyBinCount);
+        const bars = waveEl.querySelectorAll(".wave-bar");
+        const drawWave = () => {
+          if (!isRecording) return;
+          analyser.getByteFrequencyData(dataArr);
+          bars.forEach((b, i) => {
+            const val = dataArr[i % dataArr.length] || 0;
+            const h = Math.max(8, Math.round((val / 255) * 52));
+            b.style.height = h + "px";
+            b.style.opacity = "1";
+          });
+          animFrameId = requestAnimationFrame(drawWave);
+        };
+        drawWave();
+      } catch {}
+
+      // MediaRecorder to capture playable audio
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "";
+      mediaRecorder = mimeType ? new MediaRecorder(micStream, { mimeType }) : new MediaRecorder(micStream);
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+      };
+      mediaRecorder.onstop = async () => {
+        const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+        audioEl.src = URL.createObjectURL(blob);
+        status.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span> Recorded (${fmtTime(recSeconds)})`;
+
+        // Try backend Whisper transcription if box is still empty
         const box = document.getElementById("complaint-text");
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) {
-            box.value = (box.value ? box.value + " " : "") + event.results[i][0].transcript;
-          }
+        if (!box.value.trim() && blob.size > 0) {
+          try {
+            const fd = new FormData();
+            fd.append("file", blob, "recording.webm");
+            const res = await fetch("/api/v1/fir/transcribe", {
+              method: "POST",
+              headers: authHeaders(),
+              body: fd,
+            });
+            const data = await res.json();
+            if (data.transcribed && data.text) {
+              box.value = data.text;
+              updateKeywordHighlights();
+            } else if (data.detail) {
+              status.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Recorded — play ▶ or type below`;
+            }
+          } catch {}
         }
       };
-      recognition.onend = () => {
-        isRecording = false;
-        status.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Ready`;
-      };
-      recognition.start();
+      mediaRecorder.start();
+
+      // Also run live SpeechRecognition if browser supports it (Chrome/Edge)
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        try {
+          recognition = new SpeechRec();
+          recognition.lang = "en-IN";
+          recognition.continuous = true;
+          recognition.interimResults = false;
+          recognition.onresult = (event) => {
+            const box = document.getElementById("complaint-text");
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              if (event.results[i].isFinal) {
+                box.value = (box.value ? box.value + " " : "") + event.results[i][0].transcript;
+                updateKeywordHighlights();
+              }
+            }
+          };
+          recognition.start();
+        } catch {}
+      }
     }
 
     function authHeaders(extra = {}) {

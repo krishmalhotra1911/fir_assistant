@@ -9,17 +9,18 @@ REST API endpoints for FIR management:
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import get_current_user, normalize_phone
+from app.core.config import get_settings
 from app.core.logging import get_logger
 from app.db.session import get_db
 from app.models.complaint import Complaint, ComplaintStatus, MessageType
 from app.models.fir import FIR
 from app.schemas.fir import FIRResponse, GenerateFIRRequest
-from app.services import fir_extractor
+from app.services import fir_extractor, speech_to_text
 from app.services import location as location_svc
 from app.services.pdf_generator import generate_fir_pdf
 
@@ -217,4 +218,37 @@ async def get_legal_sections(
         "ipc_sections": fir.ipc_sections or [],
         "bns_sections": fir.bns_sections or [],
         "reasoning": fir.recommended_sections_reasoning,
+    }
+
+
+@router.post(
+    "/fir/transcribe",
+    summary="Transcribe an uploaded or recorded audio clip",
+)
+async def transcribe_audio_upload(
+    file: UploadFile = File(...),
+    current_user: str = Depends(get_current_user),
+) -> dict:
+    """Transcribe recorded browser audio or uploaded voice note via Whisper."""
+    audio_bytes = await file.read()
+    if not audio_bytes:
+        raise HTTPException(status_code=400, detail="Empty audio file")
+
+    settings = get_settings()
+    if not settings.openai_api_key or settings.openai_api_key in ("placeholder", "sk-..."):
+        return {
+            "transcribed": False,
+            "text": "",
+            "language": None,
+            "detail": "Audio recorded! Set OPENAI_API_KEY in .env for automatic Whisper transcription.",
+        }
+
+    text, lang = await speech_to_text.transcribe_audio(
+        audio_bytes=audio_bytes,
+        content_type=file.content_type or "audio/webm",
+    )
+    return {
+        "transcribed": True,
+        "text": text,
+        "language": lang,
     }
