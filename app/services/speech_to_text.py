@@ -34,8 +34,8 @@ def _get_local_whisper():
     if _local_model is None:
         from faster_whisper import WhisperModel
 
-        logger.info("Loading local faster-whisper 'base' model (first-time download if needed)...")
-        _local_model = WhisperModel("base", device="cpu", compute_type="int8")
+        logger.info("Loading local faster-whisper 'small' model (first-time download if needed)...")
+        _local_model = WhisperModel("small", device="cpu", compute_type="int8")
     return _local_model
 
 
@@ -68,7 +68,15 @@ def _transcribe_local_sync(file_path: str, hint_language: str | None = None) -> 
     audio_np = _decode_audio_to_16k_mono(file_path)
     if audio_np.size == 0:
         return "", "unknown"
-    kwargs: dict = {"beam_size": 3}
+    kwargs: dict = {
+        "beam_size": 5,
+        "vad_filter": True,
+        "condition_on_previous_text": False,
+        "initial_prompt": (
+            "Indian citizen filing an FIR police complaint in English, Hindi, or Hinglish. "
+            "Locations, dates, times, phone, bike, theft, robbery, assault, chori, maara, kal raat, baje, AM, PM."
+        ),
+    }
     if hint_language and hint_language in ("en", "hi"):
         kwargs["language"] = hint_language
     segments, info = model.transcribe(audio_np, **kwargs)
