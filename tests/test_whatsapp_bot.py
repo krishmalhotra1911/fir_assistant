@@ -232,6 +232,8 @@ def test_local_fallback_detects_multi_crime_and_location():
     bns_nums = {s.section_number for s in res.bns_sections}
     assert {"379", "351", "323"}.issubset(ipc_nums)
     assert {"303", "131", "115"}.issubset(bns_nums)
+    assert all(s.punishment for s in res.ipc_sections)
+    assert all(s.punishment for s in res.bns_sections)
     assert res.incident_location == "Connaught Place, New Delhi"
     assert res.incident_time == "10:30 baje"
     assert res.incident_date == "kal"

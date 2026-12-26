@@ -24,6 +24,10 @@ class LegalSection(BaseModel):
             "example": "Applicable because the victim died due to alleged assault"
         }
     )
+    punishment: str | None = Field(
+        default=None,
+        json_schema_extra={"example": "Death or imprisonment for life, and fine"},
+    )
 
 
 # ── Extracted FIR Data (from LLM) ────────────────────────────

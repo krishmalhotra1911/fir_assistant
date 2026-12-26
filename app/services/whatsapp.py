@@ -125,19 +125,21 @@ def _format_fir_summary(fir: FIR, directions_url: str | None = None) -> str:
     if fir.witnesses:
         lines.append(f"👁️ *Witnesses:* {', '.join(fir.witnesses)}")
 
-    # Legal sections
+    # Legal sections + possible punishments
     if fir.ipc_sections:
-        ipc_list = ", ".join(
-            f"IPC {s['section_number']} ({s.get('description', '')})"
-            for s in fir.ipc_sections
-        )
-        lines.append(f"⚖️ *IPC Sections:* {ipc_list}")
+        lines.append("⚖️ *IPC Sections & Punishments:*")
+        for s in fir.ipc_sections:
+            line = f"  • *IPC {s['section_number']}* ({s.get('description', '')})"
+            if s.get("punishment"):
+                line += f"\n    ↳ _Punishment:_ {s['punishment']}"
+            lines.append(line)
     if fir.bns_sections:
-        bns_list = ", ".join(
-            f"BNS {s['section_number']} ({s.get('description', '')})"
-            for s in fir.bns_sections
-        )
-        lines.append(f"⚖️ *BNS 2023 Sections:* {bns_list}")
+        lines.append("⚖️ *BNS 2023 Sections & Punishments:*")
+        for s in fir.bns_sections:
+            line = f"  • *BNS {s['section_number']}* ({s.get('description', '')})"
+            if s.get("punishment"):
+                line += f"\n    ↳ _Punishment:_ {s['punishment']}"
+            lines.append(line)
 
     # Nearest police station + Directions link
     if fir.nearest_police_station:

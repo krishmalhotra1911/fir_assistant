@@ -68,8 +68,8 @@ OUTPUT FORMAT (JSON only):
   "suspect_vehicle": string | null,
   "evidence_description": string | null,
   "witnesses": [string],
-  "ipc_sections": [{"section_number": string, "act": "IPC", "description": string, "relevance": string}],
-  "bns_sections": [{"section_number": string, "act": "BNS", "description": string, "relevance": string}],
+  "ipc_sections": [{"section_number": string, "act": "IPC", "description": string, "relevance": string, "punishment": string | null}],
+  "bns_sections": [{"section_number": string, "act": "BNS", "description": string, "relevance": string, "punishment": string | null}],
   "recommended_sections_reasoning": string | null,
   "confidence_score": float,
   "missing_fields": [string],
@@ -120,6 +120,43 @@ COMMON_SECTIONS: dict[str, list[dict[str, str]]] = {
         {"section_number": "66D", "act": "IT Act 2000", "description": "Cheating by personation using computer resource", "relevance": "Online impersonation"},
     ],
 }
+
+
+PUNISHMENT_LOOKUP: dict[tuple[str, str], str] = {
+    ("IPC", "379"): "Up to 3 years imprisonment, or fine, or both (Cognizable, Non-bailable)",
+    ("BNS", "303"): "Up to 3 years imprisonment, or fine, or both (Up to 5 yrs on repeat offence)",
+    ("IPC", "356"): "Up to 2 years imprisonment, or fine, or both",
+    ("IPC", "392"): "Rigorous imprisonment up to 10 years + fine (up to 14 yrs on highway at night)",
+    ("BNS", "309"): "Rigorous imprisonment up to 10 years + fine",
+    ("IPC", "351"): "Up to 3 months imprisonment, or fine up to Rs 500, or both",
+    ("BNS", "131"): "Up to 3 months imprisonment, or fine up to Rs 1,000, or both",
+    ("IPC", "323"): "Up to 1 year imprisonment, or fine up to Rs 1,000, or both",
+    ("BNS", "115"): "Up to 1 year imprisonment, or fine up to Rs 10,000, or both",
+    ("IPC", "302"): "Death or imprisonment for life, and fine",
+    ("BNS", "101"): "Death or imprisonment for life, and fine (murder)",
+    ("BNS", "103"): "Death or imprisonment for life, and fine",
+    ("IPC", "420"): "Up to 7 years imprisonment + fine",
+    ("BNS", "318"): "Up to 3-7 years imprisonment + fine (depending on category)",
+    ("IPC", "363"): "Up to 7 years imprisonment + fine",
+    ("BNS", "137"): "Up to 7 years imprisonment + fine",
+    ("IPC", "354"): "1 to 5 years imprisonment + fine",
+    ("BNS", "74"): "1 to 5 years imprisonment + fine",
+    ("IT Act 2000", "66C"): "Up to 3 years imprisonment + fine up to Rs 1,00,000",
+    ("IT Act 2000", "66D"): "Up to 3 years imprisonment + fine up to Rs 1,00,000",
+}
+
+
+def _enrich_punishments(sections: list[dict]) -> list[LegalSection]:
+    enriched: list[LegalSection] = []
+    for s in sections:
+        if not isinstance(s, dict):
+            continue
+        item = dict(s)
+        if not item.get("punishment"):
+            key = (str(item.get("act", "")).strip(), str(item.get("section_number", "")).strip())
+            item["punishment"] = PUNISHMENT_LOOKUP.get(key)
+        enriched.append(LegalSection(**item))
+    return enriched
 
 
 def _apply_rule_based_sections(incident_type: str | None) -> tuple[list[dict], list[dict]]:
@@ -254,8 +291,8 @@ def _local_fallback_extract(complaint_text: str) -> ExtractedFIRData:
         incident_time=time_match.group(1) if time_match else None,
         incident_location=extracted_location or None,
         incident_description=complaint_text.strip(),
-        ipc_sections=[LegalSection(**s) for s in ipc_raw],
-        bns_sections=[LegalSection(**s) for s in bns_raw],
+        ipc_sections=_enrich_punishments(ipc_raw),
+        bns_sections=_enrich_punishments(bns_raw),
         recommended_sections_reasoning=(
             "Rule-based local extraction used (set OPENROUTER_API_KEY in .env for full AI extraction)."
         ),
@@ -335,8 +372,8 @@ async def extract_fir_details(complaint_text: str) -> ExtractedFIRData:
         suspect_vehicle=data.get("suspect_vehicle"),
         evidence_description=data.get("evidence_description"),
         witnesses=data.get("witnesses") or [],
-        ipc_sections=[LegalSection(**s) for s in ipc_raw if isinstance(s, dict)],
-        bns_sections=[LegalSection(**s) for s in bns_raw if isinstance(s, dict)],
+        ipc_sections=_enrich_punishments(ipc_raw),
+        bns_sections=_enrich_punishments(bns_raw),
         recommended_sections_reasoning=data.get("recommended_sections_reasoning"),
         confidence_score=float(data.get("confidence_score") or 0.0),
         missing_fields=data.get("missing_fields") or [],

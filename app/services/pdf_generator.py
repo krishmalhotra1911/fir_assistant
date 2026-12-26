@@ -123,11 +123,15 @@ def generate_fir_pdf(fir: FIR) -> bytes:
             num = sec.get("section_number", "")
             desc = sec.get("description", "")
             rel = sec.get("relevance", "")
+            pun = sec.get("punishment", "")
             pdf.set_font("Helvetica", "B", 9)
             pdf.cell(0, 5, _safe_text(f"- {act} Section {num}: {desc}"), new_x="LMARGIN", new_y="NEXT")
             if rel:
                 pdf.set_font("Helvetica", "I", 8)
                 pdf.multi_cell(0, 5, _safe_text(f"  Relevance: {rel}"), new_x="LMARGIN", new_y="NEXT")
+            if pun:
+                pdf.set_font("Helvetica", "", 8)
+                pdf.multi_cell(0, 5, _safe_text(f"  Possible Punishment: {pun}"), new_x="LMARGIN", new_y="NEXT")
     else:
         pdf.set_font("Helvetica", "", 9)
         pdf.cell(0, 6, "No specific sections mapped yet.", new_x="LMARGIN", new_y="NEXT")

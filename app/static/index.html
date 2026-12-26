@@ -402,6 +402,7 @@
         <div class="p-3 rounded-xl border ${cls}">
           <div class="font-semibold text-xs text-white">${s.act} Section ${s.section_number} — ${s.description || ""}</div>
           ${s.relevance ? `<div class="text-[11px] opacity-80 mt-0.5">${s.relevance}</div>` : ""}
+          ${s.punishment ? `<div class="text-[11px] text-amber-200/95 bg-amber-500/10 border border-amber-400/20 rounded-lg px-2.5 py-1 mt-1.5">⚖️ <b>Possible Punishment:</b> ${s.punishment}</div>` : ""}
         </div>
       `).join("");
     }
