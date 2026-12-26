@@ -277,7 +277,7 @@ def _local_fallback_extract(complaint_text: str) -> ExtractedFIRData:
 
     # Spoken & written locations (case-insensitive for Whisper output)
     loc_match = re.search(
-        r"(?:([A-Za-z0-9\s,.-]{2,45}?)\s+ke\s+paas|"
+        r"(?:([A-Za-z][A-Za-z0-9\s,.-]{2,45}?)\s+ke\s+paas|"
         r"(?:near|at|in|outside|location(?:\s+is)?|place(?:\s+is)?)\s+([A-Za-z0-9\s,.-]{3,50}))",
         complaint_text,
         re.I,
@@ -285,6 +285,7 @@ def _local_fallback_extract(complaint_text: str) -> ExtractedFIRData:
     extracted_location = None
     if loc_match:
         raw_loc = (loc_match.group(1) or loc_match.group(2) or "").strip(" ,.")
+        raw_loc = re.sub(r"^(?:baje|am|pm|a\.m\.|p\.m\.)\s+", "", raw_loc, flags=re.I)
         # Stop before time/date/verb clauses
         extracted_location = re.split(
             r"\b(?:by|do|two|someone|my|mera|around|at\s+\d|on\s+\d|yesterday|today|kal|aaj|and\s+someone|where)\b",
