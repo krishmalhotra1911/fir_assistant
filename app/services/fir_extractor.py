@@ -249,13 +249,14 @@ def _local_fallback_extract(complaint_text: str) -> ExtractedFIRData:
     # Spoken & written time: "10:30 p.m.", "10.30 pm", "10 p.m.", "10 30 baje", "raat 10 baje"
     time_match = re.search(
         r"\b(\d{1,2}(?:[:.\s]\d{2})?\s*(?:a\.?m\.?|p\.?m\.?|baje))(?=\s|$|[,;.])"
-        r"|(?:(?:raat|subah|shaam|dopahar)\s+(?:ko\s+)?\d{1,2}(?::\d{2})?(?:\s*baje)?)"
-        r"|\b(?:at\s+(\d{1,2}:\d{2}))\b",
+        r"|(?:(?:raat|subah|shaam|dopahar)\s+(?:ko\s+)?\d{1,2}(?::\d{2})?(?:\s*baje)?)",
         lower,
     )
+    if not time_match:
+        time_match = re.search(r"\b(?:at\s+(\d{1,2}:\d{2}))\b", lower)
     extracted_time = None
     if time_match:
-        extracted_time = (time_match.group(1) or time_match.group(2) or time_match.group(0)).strip()
+        extracted_time = (time_match.group(1) or time_match.group(0)).strip()
 
     # Spoken & written dates: "25th December 2026", "December 25", "25/12/2026", "kal", "yesterday"
     months = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
