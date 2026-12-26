@@ -1,35 +1,23 @@
-# 🚔 FIR Assistant — AI-Powered Voice-First FIR System
+# 🚔 FIR Assistant India — Voice-First AI Legal Case Workspace
 
-An end-to-end AI system that lets Indian citizens file First Information Reports (FIRs) via **WhatsApp voice notes or text**, in **Hindi, English, or Hinglish** — automatically generating structured FIR drafts with IPC/BNS legal section mapping.
+An end-to-end **AI-Powered Voice & Multilingual FIR Assistant** for Indian citizens, supporting **English, Hindi, and Hinglish** across a modern **Bento Case Workspace Web UI** and **WhatsApp Bot** (Meta Cloud API, Twilio, and QR Bridge).
 
 ---
 
-## Architecture Overview
+## Key Features
 
-```
-User (WhatsApp)
-     │  voice note / text
-     ▼
-Twilio WhatsApp API
-     │  POST (form-encoded)
-     ▼
-FastAPI Webhook  (/webhook/whatsapp)
-     │
-     ├─── [Audio?] ──► OpenAI Whisper ──► Transcribed Text
-     │
-     ├─────────────► GPT-4o NLP Extractor
-     │                   └─► Structured FIR Fields
-     │                   └─► IPC / BNS Section Mapping
-     │
-     ├─── [Location?] ──► Google Maps Places API ──► Nearest Police Station
-     │
-     ├─────────────► PostgreSQL (via SQLAlchemy + Alembic)
-     │                   └─► complaints table
-     │                   └─► firs table
-     │                   └─► conversations table
-     │
-     └─────────────► Twilio WhatsApp API ──► User (FIR Draft)
-```
+- **Dark Indigo-Violet Bento Case Workspace (`/`):**
+  - **Voice Note & Transcript:** Real browser microphone recording with live audio waveform visualizer, playback controls, audio file upload, and local offline transcription via **`faster-whisper` (`small` model + Silero VAD)** (or OpenAI Whisper when `OPENAI_API_KEY` is set).
+  - **Legal Codes Mapping (IPC & BNS 2023):** Extracts structured FIR fields, maps **IPC & Bharatiya Nyaya Sanhita (BNS) 2023** sections with **Possible Punishments**, match scores, and expandable details.
+  - **Nearest Police Station & Directions:** Finds the nearest police station via **Google Maps Places API** or free **OpenStreetMap (Nominatim + Overpass)** fallback, with one-click **Google Maps Directions** links.
+  - **Printable Official FIR PDF:** Download formatted FIR drafts (`GET /api/v1/fir/{id}/pdf`).
+  - **User ID / Mobile + Password Auth & Privacy:** PBKDF2-salted password accounts (`/api/v1/auth/register`, `/login`), signed bearer tokens, 2-minute exit/inactivity session timeout, and strict per-user FIR isolation (view, download, confirm, or delete only your own cases).
+  - **Analytics, My Cases & WhatsApp Simulator:** Case breakdown metrics, case management (`Download PDF` & `Remove`), and an in-browser WhatsApp Bot Simulator.
+- **WhatsApp Bot Integration:**
+  - **Meta WhatsApp Cloud API** (`GET/POST /webhook/meta`) with native 1-tap **`Send Location`** and quick-reply buttons (**Confirm FIR**, **Online Guide**, **New FIR**).
+  - **Twilio WhatsApp Webhook** (`POST /webhook/whatsapp`).
+  - **Baileys QR-Scan Bridge** (`whatsapp_bridge/`) for zero-approval local demos.
+  - **Online e-FIR Guidance:** Direct step-by-step instructions and links to `digitalpolice.gov.in` and `cybercrime.gov.in` (Helpline **1930**).
 
 ---
 
@@ -40,179 +28,65 @@ fir_assistant/
 ├── app/
 │   ├── api/
 │   │   ├── endpoints/
-│   │   │   ├── webhook.py      # Twilio WhatsApp webhook
-│   │   │   ├── fir.py          # REST API for FIR CRUD
-│   │   │   └── health.py       # Liveness / readiness probes
+│   │   │   ├── auth.py          # User ID/Password & OTP auth
+│   │   │   ├── fir.py           # FIR generate, audio-to-FIR, PDF, confirm, delete
+│   │   │   ├── health.py        # Liveness / readiness probes
+│   │   │   ├── ui.py            # Web UI (/) & Privacy Policy (/privacy)
+│   │   │   └── webhook.py       # Meta Cloud API, Twilio, & /webhook/chat
 │   │   └── router.py
 │   ├── core/
-│   │   ├── config.py           # Pydantic BaseSettings
-│   │   └── logging.py
+│   │   ├── auth.py              # PBKDF2 hashing & HMAC bearer tokens
+│   │   ├── config.py            # Pydantic BaseSettings
+│   │   ├── logging.py
+│   │   └── rate_limiter.py      # Sliding-window per-IP rate limiting
 │   ├── db/
-│   │   ├── base.py             # DeclarativeBase + model imports
-│   │   └── session.py          # Async engine + session factory
-│   ├── models/
-│   │   ├── complaint.py        # Raw incoming complaint ORM
-│   │   ├── fir.py              # Structured FIR ORM
-│   │   └── conversation.py     # Multi-turn session ORM
-│   ├── schemas/
-│   │   ├── fir.py              # Pydantic request/response schemas
-│   │   └── webhook.py          # Twilio payload schema
+│   │   ├── base.py
+│   │   ├── base_class.py
+│   │   └── session.py           # Async SQLAlchemy (PostgreSQL / local SQLite)
+│   ├── models/                  # Complaint, FIR, Conversation, User
+│   ├── schemas/                 # Pydantic request/response schemas
 │   ├── services/
-│   │   ├── speech_to_text.py   # OpenAI Whisper integration
-│   │   ├── fir_extractor.py    # GPT-4o extraction + IPC/BNS mapping
-│   │   ├── fir_service.py      # Orchestration pipeline
-│   │   ├── location.py         # Google Maps nearest police station
-│   │   └── whatsapp.py         # Twilio send-message helpers
-│   └── main.py                 # FastAPI app factory
-├── alembic/
-│   ├── env.py                  # Async Alembic environment
-│   └── versions/
-│       └── 20240715_0001_initial_schema.py
-├── tests/
-│   ├── test_fir_extractor.py
-│   └── test_webhook.py
-├── docker-compose.yml
+│   │   ├── fir_extractor.py     # OpenRouter LLM + Hinglish/English rule-based fallback
+│   │   ├── fir_service.py       # Multi-turn WhatsApp chatbot orchestration
+│   │   ├── location.py          # Google Maps + OpenStreetMap police station lookup
+│   │   ├── pdf_generator.py     # fpdf2 printable FIR draft generator
+│   │   ├── speech_to_text.py    # OpenAI Whisper + local faster-whisper (PyAV)
+│   │   └── whatsapp.py          # Meta Cloud API, Twilio, & interactive buttons
+│   ├── static/
+│   │   └── index.html           # Bento Case Workspace Web UI
+│   └── main.py
+├── alembic/                     # Database migrations
+├── tests/                       # 36 unit & integration tests
+├── whatsapp_bridge/             # Optional Baileys QR-scan WhatsApp bridge
 ├── Dockerfile
+├── docker-compose.yml
+├── render.yaml                  # 1-click Render deployment blueprint
+├── Procfile                     # Process file for Railway / Render / PaaS
 ├── requirements.txt
-├── alembic.ini
 └── .env.example
 ```
 
 ---
 
-## Quick Start
-
-### 1. Prerequisites
-- Python 3.12+
-- Docker & Docker Compose
-- Twilio account with WhatsApp sandbox enabled
-- OpenAI API key (Whisper + GPT-4o)
-- Google Maps API key (optional, for station lookup)
-
-### 2. Configure Environment
+## Quick Start (Local)
 
 ```bash
-cp .env.example .env
-# Edit .env with your real API keys
-```
-
-### 3. Start with Docker Compose (recommended)
-
-```bash
-docker-compose up --build
-```
-
-This will:
-- Start PostgreSQL
-- Run Alembic migrations (`alembic upgrade head`)
-- Start FastAPI on port 8000 with hot-reload
-
-### 4. Manual Setup (without Docker)
-
-```bash
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate       # Linux/Mac
-# venv\Scripts\activate        # Windows
-
-# Install dependencies
+# 1. Clone & install
+git clone https://github.com/krishmalhotra1911/fir_assistant.git
+cd fir_assistant
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 
-# Run migrations
-alembic upgrade head
+# 2. Configure environment
+cp .env.example .env
+# Optional: set DATABASE_URL=sqlite+aiosqlite:///./fir_local.db for zero-DB local dev
 
-# Start server
-uvicorn app.main:app --reload --port 8000
+# 3. Start server
+uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 ```
 
-### 5. Expose via ngrok (for Twilio webhook)
-
-```bash
-ngrok http 8000
-# Copy the https URL, e.g. https://abc123.ngrok.io
-```
-
-Set your Twilio WhatsApp sandbox webhook URL to:
-```
-https://abc123.ngrok.io/webhook/whatsapp
-```
-
----
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/health` | Liveness check |
-| `GET` | `/health/ready` | Readiness + DB check |
-| `POST` | `/webhook/whatsapp` | Twilio WhatsApp webhook |
-| `POST` | `/api/v1/fir/generate` | Generate FIR from text (no WhatsApp) |
-| `GET` | `/api/v1/fir/{id}` | Get a specific FIR |
-| `GET` | `/api/v1/fir?phone=+91...` | List FIRs for a phone number |
-| `GET` | `/api/v1/fir/{id}/legal-sections` | Get IPC/BNS sections for a FIR |
-
-Interactive docs: http://localhost:8000/docs
-
----
-
-## Sample FIR JSON Output
-
-```json
-{
-  "id": "550e8400-e29b-41d4-a716-446655440000",
-  "incident_type": "Theft",
-  "incident_date": "15 July 2024",
-  "incident_time": "10:30 PM",
-  "incident_location": "Near Connaught Place, New Delhi",
-  "incident_description": "Complainant's mobile phone was snatched by two men on a motorcycle.",
-  "suspect_description": "Two men, one in red shirt, on black Honda motorcycle",
-  "ipc_sections": [
-    {
-      "section_number": "379",
-      "act": "IPC",
-      "description": "Theft",
-      "relevance": "Mobile phone snatched from complainant"
-    },
-    {
-      "section_number": "356",
-      "act": "IPC",
-      "description": "Assault or criminal force in attempt to commit theft of property",
-      "relevance": "Snatching with force"
-    }
-  ],
-  "bns_sections": [
-    {
-      "section_number": "303",
-      "act": "BNS",
-      "description": "Theft",
-      "relevance": "BNS 2023 equivalent of IPC 379"
-    }
-  ],
-  "nearest_police_station": "Connaught Place Police Station",
-  "police_station_address": "Barakhamba Road, New Delhi",
-  "police_station_phone": "011-23341234",
-  "confidence_score": 0.85,
-  "missing_fields": ["complainant_address"]
-}
-```
-
----
-
-## Database Migrations
-
-```bash
-# Create a new migration after model changes
-alembic revision --autogenerate -m "add_field_xyz"
-
-# Apply all pending migrations
-alembic upgrade head
-
-# Roll back one migration
-alembic downgrade -1
-
-# View migration history
-alembic history
-```
+Open **http://127.0.0.1:8001** (Web UI) or **http://127.0.0.1:8001/docs** (Swagger API).
 
 ---
 
@@ -224,31 +98,22 @@ pytest tests/ -v
 
 ---
 
-## Multilingual Support
+## Cloud Deployment (Render / Railway / Docker)
 
-The system supports:
-- **English** — full NLP accuracy
-- **Hindi** — Whisper transcribes Devanagari; GPT-4o extracts in Hindi
-- **Hinglish** — Roman-script Hindi mixed with English
+> **Why not Vercel?** Vercel serverless functions have a 250 MB bundle limit and read-only filesystem, which cannot run `faster-whisper` (`ctranslate2` / `onnxruntime`) or persistent WebSocket/Docker workloads. **Render** or **Railway** with the included `Dockerfile` / `render.yaml` is recommended.
 
-The `language_of_complaint` field tracks the detected language per FIR.
+### Option 1: Deploy on Render (Recommended — Blueprint Included)
+1. Push your repo to GitHub (`git push origin main`).
+2. Go to [dashboard.render.com](https://dashboard.render.com) → **New +** → **Blueprint** → select `fir_assistant`.
+3. Render automatically reads `render.yaml`, provisions PostgreSQL + the Docker web service, and gives you a live `https://...onrender.com` URL.
+4. Set your optional secrets (`OPENROUTER_API_KEY`, `META_ACCESS_TOKEN`, `META_PHONE_NUMBER_ID`) in Render Environment Variables.
 
----
+### Option 2: Deploy on Railway
+1. Go to [railway.app](https://railway.app) → **New Project** → **Deploy from GitHub repo**.
+2. Add a **PostgreSQL** service and link `DATABASE_URL`.
+3. Railway detects `Dockerfile` / `Procfile` and deploys automatically.
 
-## Security Notes
-
-1. **Twilio signature validation** is enabled in staging/production (`APP_ENV != development`)
-2. The `APP_SECRET_KEY` should be a long random string in production
-3. API docs (`/docs`, `/redoc`) are disabled in production
-4. Run as non-root user in Docker (see Dockerfile)
-5. Never commit `.env` — only `.env.example` is tracked
-
----
-
-## IPC / BNS Section Coverage
-
-Rule-based fallback covers: Theft, Robbery, Assault, Murder, Fraud, Kidnapping, Rape, Harassment, Cybercrime.
-LLM-based mapping covers all other crimes dynamically.
-
-The **Bharatiya Nyaya Sanhita (BNS) 2023** replaced the Indian Penal Code (IPC) from July 2024.
-This system maps both IPC and BNS sections for transitional compatibility.
+### Option 3: Docker Compose (Self-Hosted)
+```bash
+docker-compose up --build
+```

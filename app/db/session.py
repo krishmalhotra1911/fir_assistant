@@ -19,7 +19,13 @@ from app.core.logging import get_logger
 logger = get_logger(__name__)
 settings = get_settings()
 
-_is_sqlite = settings.database_url.startswith("sqlite")
+_db_url = settings.database_url
+if _db_url.startswith("postgres://"):
+    _db_url = _db_url.replace("postgres://", "postgresql+asyncpg://", 1)
+elif _db_url.startswith("postgresql://") and "+asyncpg" not in _db_url:
+    _db_url = _db_url.replace("postgresql://", "postgresql+asyncpg://", 1)
+
+_is_sqlite = _db_url.startswith("sqlite")
 
 _engine_kwargs: dict = {
     "echo": settings.app_env == "development",
@@ -33,7 +39,7 @@ else:
         pool_pre_ping=True,
     )
 
-engine = create_async_engine(settings.database_url, **_engine_kwargs)
+engine = create_async_engine(_db_url, **_engine_kwargs)
 
 AsyncSessionLocal = async_sessionmaker(
     bind=engine,
