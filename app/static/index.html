@@ -451,11 +451,43 @@
   </div>
 
   <script>
+    const SESSION_TIMEOUT_MS = 2 * 60 * 1000; // 2 minutes grace window after exit/inactivity
     let authToken = localStorage.getItem("fir_auth_token") || null;
     let currentUserPhone = localStorage.getItem("fir_user_phone") || null;
     let currentFirId = null;
     let userLat = null;
     let userLng = null;
+
+    function touchSessionActivity() {
+      if (authToken) {
+        localStorage.setItem("fir_last_active", String(Date.now()));
+      }
+    }
+
+    function isSessionExpired() {
+      if (!authToken) return true;
+      const last = Number(localStorage.getItem("fir_last_active") || "0");
+      if (!last) return true;
+      return Date.now() - last > SESSION_TIMEOUT_MS;
+    }
+
+    function enforceSessionTimeout() {
+      if (authToken && isSessionExpired()) {
+        logout();
+      }
+    }
+
+    // Enforce on load, tab return, and every 15s; record exit timestamp on close
+    enforceSessionTimeout();
+    ["click", "keydown", "mousemove", "touchstart"].forEach((evt) =>
+      window.addEventListener(evt, touchSessionActivity, { passive: true })
+    );
+    window.addEventListener("pagehide", touchSessionActivity);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") enforceSessionTimeout();
+      else touchSessionActivity();
+    });
+    setInterval(enforceSessionTimeout, 15000);
 
     // Render decorative/reactive audio waveform bars
     const waveEl = document.getElementById("waveform");
@@ -730,6 +762,7 @@
       currentFirId = null;
       localStorage.removeItem("fir_auth_token");
       localStorage.removeItem("fir_user_phone");
+      localStorage.removeItem("fir_last_active");
       resetLoginForm();
       showAuthState();
     }
@@ -775,6 +808,7 @@
         currentUserPhone = data.phone;
         localStorage.setItem("fir_auth_token", authToken);
         localStorage.setItem("fir_user_phone", currentUserPhone);
+        touchSessionActivity();
         showAuthState();
       } catch (err) {
         errBox.textContent = err.message;
@@ -808,6 +842,7 @@
         currentUserPhone = data.phone;
         localStorage.setItem("fir_auth_token", authToken);
         localStorage.setItem("fir_user_phone", currentUserPhone);
+        touchSessionActivity();
         showAuthState();
       } catch (err) {
         errBox.textContent = err.message;
